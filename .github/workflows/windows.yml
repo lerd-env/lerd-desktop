@@ -68,7 +68,7 @@ jobs:
           cd signed && sha256sum lerd-desktop-win32-x64.zip lerd-desktop-win32-arm64.zip Install-Lerd.exe > SHA256SUMS
 
       - if: github.event_name != 'pull_request'
-        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       - name: Sign the checksums and verify the signature
         if: github.event_name != 'pull_request'
