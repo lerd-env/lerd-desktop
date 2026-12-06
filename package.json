@@ -14,8 +14,8 @@
     "package:mac": "node scripts/package-mac.js"
   },
   "devDependencies": {
-    "@electron/packager": "^20.3.0",
-    "electron": "^45.5.0",
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.6.0",
     "fast-check": "^4.11.0"
   }
 }
