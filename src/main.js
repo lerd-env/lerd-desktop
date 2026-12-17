@@ -17,6 +17,7 @@ const macupdater = require('./macupdater')
 const titlebar = require('./titlebar')
 const notifications = require('./notifications')
 const agent = require('./agent')
+const { browserUserAgent } = require('./useragent')
 
 const STATE_FILE = 'window-state.json'
 const SAVE_DELAY_MS = 400
@@ -58,6 +59,7 @@ function grantDashboardPermissions() {
 // icon; in the dev run it reads "Lerd" for a clean taskbar label.
 app.setName(process.env.FLATPAK_ID || 'Lerd')
 if (IS_WINDOWS) app.setAppUserModelId(WINDOWS_APP_ID)
+app.userAgentFallback = browserUserAgent(app.userAgentFallback)
 
 // Chromium's Wayland color management lifts dark tones on KDE (#292c30 is drawn
 // as #2d3033), so the header no longer matches the window's own title bar.
