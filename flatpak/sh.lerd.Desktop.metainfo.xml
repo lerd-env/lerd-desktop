@@ -49,6 +49,11 @@
   </branding>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.11" date="2026-12-17">
+      <description>
+        <p>Typesense Dashboard now logs itself in when you open it in the app, the way it does in a browser.</p>
+      </description>
+    </release>
     <release version="0.2.10" date="2026-11-27">
       <description>
         <p>On macOS the app is now signed and notarized, so it opens without a Gatekeeper warning, and it keeps itself up to date. It also raises Lerd's notifications and can start Lerd when it is not running.</p>
