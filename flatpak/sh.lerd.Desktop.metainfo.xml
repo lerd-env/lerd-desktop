@@ -49,6 +49,11 @@
   </branding>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.12" date="2026-12-19">
+      <description>
+        <p>On macOS the Profiler and other panels that fill the window no longer slip under the title strip, once Lerd itself is updated too.</p>
+      </description>
+    </release>
     <release version="0.2.11" date="2026-12-17">
       <description>
         <p>Typesense Dashboard now logs itself in when you open it in the app, the way it does in a browser.</p>
