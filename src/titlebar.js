@@ -8,8 +8,10 @@ const STRIP = 28
 
 // The strip takes the colour of the dashboard's nav rail, so the two read as one
 // frame; #app > .h-screen is the dashboard's root, which would otherwise still
-// claim the full viewport under it.
+// claim the full viewport under it. Panels the dashboard fixes to the window
+// edge ignore the body's padding, so they read the height from the variable.
 const STRIP_CSS = `
+:root { --lerd-titlebar-height: ${STRIP}px; }
 body { padding-top: ${STRIP}px; box-sizing: border-box; }
 #app > .h-screen { height: calc(100vh - ${STRIP}px); }
 body::before {
