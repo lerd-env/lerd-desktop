@@ -25,3 +25,8 @@ test('the strip is painted like the dashboard nav rail, light and dark', () => {
   assert.match(STRIP_CSS, /var\(--color-lerd-header-light\)/)
   assert.match(STRIP_CSS, /\.dark body::before \{ background: var\(--color-lerd-header\); \}/)
 })
+
+// Panels the dashboard fixes to the window edge read this to start below the strip.
+test('the strip tells the dashboard its height', () => {
+  assert.match(STRIP_CSS, /:root \{ --lerd-titlebar-height: 28px; \}/)
+})
