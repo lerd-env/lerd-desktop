@@ -30,13 +30,16 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 ; WSL 2 needs Windows 10 2004 or newer.
 MinVersion=10.0.19041
-WizardStyle=modern
-; Room for the details box under the progress bar.
-WizardSizePercent=120
+; Light or dark like Windows, on the colours of the setup in the terminal.
+WizardStyle=modern dynamic windows11 hidebevels
+WizardBackColor=#ffffff
+WizardBackColorDynamicDark=#0f1115
+WizardSizePercent=150,130
+WizardImageFile=
+WizardSmallImageFile=
 SetupIconFile=assets\lerd.ico
-WizardImageFile=assets\wizard-0.bmp,assets\wizard-1.bmp,assets\wizard-2.bmp,assets\wizard-3.bmp,assets\wizard-4.bmp
-WizardSmallImageFile=assets\wizard-small-0.bmp,assets\wizard-small-1.bmp,assets\wizard-small-2.bmp,assets\wizard-small-3.bmp,assets\wizard-small-4.bmp
-LicenseFile=assets\LICENSE.txt
+; The Ready page of its own is the last one before the install.
+DisableReadyPage=yes
 ; An app update approved by another account adds no uninstaller of that account's.
 Uninstallable=not OtherAccount
 UninstallDisplayIcon={app}\lerd.ico
@@ -55,45 +58,83 @@ UsedUserAreasWarning=no
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Messages]
-PrepareToInstallNeedsRestart=Windows needs a restart to finish enabling WSL. Setup carries on by itself after you sign back in.%n%nWould you like to restart now?
+PrepareToInstallNeedsRestart=Save your work in other programs first.
+YesRadio=&Restart now
+NoRadio=I will restart &later. Setup opens again the next time you sign in.
 
 [CustomMessages]
-UserPageCaption=Linux user
-UserPageDescription=Lerd runs inside an Ubuntu WSL distro, under its own Linux user.
-UserPageSub=Choose a name and a password for that user. sudo asks for this password inside Linux.
-UserName=&Username:
-UserPassword=&Password:
-UserPasswordConfirm=&Confirm password:
-BadUserName=The username must start with a lowercase letter and use only lowercase letters, digits and dashes, up to 32 characters.
-ReservedUserName=%1 is already a system user in Ubuntu; choose another name.
+WelcomeTitle=Welcome to Lerd
+WelcomeWhat=Setup installs Lerd on your computer: PHP, a web server, databases and a dashboard for your local projects.
+WelcomeHow=Lerd runs in Ubuntu inside WSL, which Setup installs for you. Windows may need one restart, and Setup carries on by itself after it.
+WelcomeNext=A few short questions come first. Then you can leave it to work.
+StepOf=Step %1 of %2
+ChecksTitle=What this computer needs
+CheckWindows=New enough for WSL 2 and .test sites.
+CheckNoMirrored=Lerd will install, but .test sites may not open from Windows. That needs Windows 11 22H2 or newer.
+CheckFeaturesOff=Setup turns them on. Windows then needs one restart.
+CheckFeaturesOn=Already on.
+CheckInstalled=Already installed.
+CheckWSL=Setup installs it from Microsoft.
+CheckDistro=Setup installs %1.
+CheckDistroUsed=Uses the %1 you have.
+CheckDistroUserUsed=Uses the %1 you have, with your user %2.
+CheckLerd=Setup installs it, with Podman and the desktop app.
+CheckLerdUsed=Already there. It keeps your choices and your data.
+CheckLerdKept=Setup installs it again, with the settings and data you kept.
+TurnOnWSL=&Turn on WSL
+UserTitle=Choose a Linux user
+UserWhy=Lerd runs in Ubuntu, under this user. sudo asks for this password inside Linux.
+UserName=Username
+UserPassword=Password
+UserPasswordConfirm=Confirm password
+BadUserName=Start the username with a lowercase letter, then use only lowercase letters, digits and dashes, up to 32 characters.
+ReservedUserName=%1 is already a system user in Ubuntu. Choose another name.
 EmptyPassword=Choose a password.
 PasswordMismatch=The passwords do not match.
-ReadyRestart=Setup will enable the Windows features WSL 2 runs on, then restart Windows. It carries on by itself after you sign back in.
-ReadySteps=Setup will:
-ReadyWSL=install WSL from github.com/microsoft/WSL
-ReadyNoMirrored=Mirrored networking needs Windows 11 22H2 or newer. Lerd will install, but .test sites may not open from Windows.
-ReadyDistro=install the %1 distro
-ReadyUser=create the Linux user %1
-ReadyUserExisting=use the existing Linux user %1
-ReadyLerd=install Podman and Lerd inside the distro
-ReadyIntegration=connect Lerd with Windows: the lerd command and your site domains
-ReadyApp=install the Lerd desktop app, which holds Lerd's tray icon and notifications
-ReadyDNSManaged=serve sites at https://<name>.test with trusted certificates
-ReadyDNSLocalhost=serve sites at http://<name>.localhost
-ReadyNodeOff=leave Node.js to you
-OptionsPageCaption=Options
-OptionsPageDescription=How Lerd sets up your sites and Node.js.
-OptionsPageSub=Both can be changed later, from the dashboard or the lerd command.
-OptionDNS=Local domains:
-OptionDNSManaged=https://<name>.test with trusted certificates (recommended)
-OptionDNSLocalhost=http://<name>.localhost over plain HTTP, with no DNS or certificates
-OptionNode=Let Lerd manage Node.js versions
-OptionNodeHint=Lerd installs Node.js per project and puts node, npm and npx shims on PATH.
-StepOptions=Applying your options...
+SitesTitle=How should your sites open?
+SitesTest=https://myapp.test (recommended)
+SitesTestHelp=Lerd answers .test domains on this computer, and Windows trusts its certificate.
+SitesLocalhost=http://myapp.localhost
+SitesLocalhostHelp=Plain HTTP. No DNS and no certificate to trust.
+PortsTitle=Which ports should your sites use?
+PortsLow=80 and 443
+PortsLowHelp=Another program uses port %1 now. Stop it before you go on, or no site will open.
+PortsHigh=%1 and %2
+PortsHighHelp=Leaves the other program alone. Site addresses end in the port, like %1.
+DatabaseTitle=Which database do you use?
+DatabaseNone=None for now
+DatabaseNoneHelp=For SQLite, or to decide later.
+ServicesTitle=Which other services do you need?
+MoreLater=You can add more at any time.
+ToolsTitle=What else should Lerd set up?
+ToolsNode=Let Lerd manage Node.js
+ToolsNodeHelp=Installs Node and picks the version for each project.
+ToolsMCP=Let AI assistants use Lerd (MCP)
+ToolsMCPHelp=For Claude Code, Cursor, Codex and others.
+ToolsDump=Use Lerd's %1 over yours
+ToolsDumpHelp=Lerd's %1 and %2 come first on your PATH in Ubuntu. Yours stay installed.
+ReadyTitle=Ready to install
+ReadyLinuxNew=Install %1
+ReadyLinuxUsed=Use the %1 you have
+ReadyUserNew=Create %1
+ReadyUserUsed=Use %1
+ReadyTest=https://myapp.test, with a trusted certificate
+ReadyPorts=%1, on ports %2 and %3
+ReadyNone=None
+ReadyNodeOn=Node.js managed by Lerd
+ReadyNodeOff=Node.js left to you
+ReadyMCP=AI assistants can use Lerd
+ReadyWindows=The desktop app, the lerd command and your site domains
+ReadyKept=Stays as it is
+RestartTitle=Windows needs a restart
+RestartText=WSL is turned on and starts working after a restart. Setup carries on by itself once you sign back in.
+FeaturesFailed=Setup could not turn on WSL
 StepCA=Trusting Lerd's certificate in Windows...
-CAPrompt=Windows will now ask whether to install Lerd's certificate authority.%n%nChoose Yes, so your browsers trust your https://<name>.test sites.
+CATitle=Windows will ask to install Lerd's certificate
+CAPrompt=Choose Yes there, so your browsers trust your https://myapp.test sites.%n%nIf you choose No, everything still works, but browsers show a warning on those sites.
+Continue=&Continue
 CADeclined=The certificate was not installed, so browsers will warn on your https sites. Run lerd wsl:setup inside WSL to be asked again.
-StepFeatures=Enabling the WSL features...
+StepFeatures=Turning on WSL
 StepWSL=Installing WSL...
 StepDownload=Downloading %1 (%2 of %3 MB)
 StepDistro=Installing %1...
@@ -115,23 +156,63 @@ ErrNoApp=No lerd-desktop-win32-%1.zip in the latest github.com/lerd-env/lerd-des
 ErrExit=%1 failed (exit code %2)
 ErrWSLNotReady=WSL was installed but wsl.exe still does not report it
 ErrDashboard=The dashboard did not answer on 127.0.0.1:7073 within 3 minutes
+WarningMark=⚠
 FailedHeading=Setup could not finish installing Lerd
 FailedText=%1%n%nRun Setup again to resume from this step. The details are in the log:%n%2
-DoneText=Lerd is running, and its icon is in the tray. Open a new terminal and the lerd command works from Windows too.%n%nYour sites live inside Linux, at \\wsl.localhost\%1\home\%2.%n%n★ If Lerd is useful to you, a GitHub star helps others find it.
+DoneTitle=Lerd is ready
+DoneText=Its icon is in the tray, and the lerd command works in a new terminal.%n%nYour sites live inside Linux, at \\wsl.localhost\%1\home\%2.
 OpenDashboard=Open Lerd
-OpenGitHub=Star Lerd on GitHub (github.com/lerd-env/lerd)
-UninstallQuestion=What should happen to the %1 distro?
-UninstallQuestionText=Lerd lives in the %1 WSL distro, together with your projects and anything else you keep there.
-UninstallKeepDistro=Keep the distro, remove only Lerd%nDatabases and Lerd's settings are kept for a later reinstall.
-UninstallDeleteDistro=Delete the distro%nEverything in it goes, projects included.
-UninstallConfirmDelete=This deletes %1 with every file in it, including your projects and databases. It cannot be undone.%n%nDelete it?
+OpenGitHub=Star Lerd on GitHub
+UnUbuntuTitle=What should happen to %1?
+UnKeep=Keep %1 and your data
+UnKeepHelp=Removes Lerd. Your databases and Lerd's settings wait there for a reinstall.
+UnData=Keep %1, delete Lerd's data
+UnDataHelp=Your databases, Lerd's settings and its PHP images go. Your project files stay.
+UnDelete=Delete %1
+UnDeleteHelp=Everything in it goes, your projects included.
+UnMoreTitle=What else should go?
+UnPackages=The Linux packages Setup installed
+UnPackagesHelp=%1. One that something else needs stays.
+UnWSL=WSL, which Setup installed
+UnWSLHelp=Docker Desktop and other programs may use it. Windows needs a restart afterwards.
+UnReadyTitle=Ready to uninstall
+UnGoes=Will be removed
+UnStays=Will stay
+UnNoUndo=Deleting %1 cannot be undone.
+UnButton=&Uninstall
+UnGoLerd=Lerd and its desktop app
+UnGoWindows=The lerd command, the DNS rule and the firewall rule in Windows
+UnGoCA=Lerd's certificate. Windows asks you, choose Yes
+UnGoConfig=Lerd's lines in .wslconfig
+UnGoUbuntu=%1, with everything in it
+UnGoData=Your databases, Lerd's settings and its PHP images
+UnGoPackages=Linux packages: %1
+UnGoWSL=WSL and its Windows features
+UnStayUbuntu=%1, with your projects
+UnStayData=Your databases and Lerd's settings, for a reinstall
+UnStayPackages=Linux packages: %1
+UnStayWSL=WSL
+UnDoneTitle=Lerd is removed
+UnDoneNothing=Nothing of it is left on this computer.
+UnDoneStays=Still on this computer:
+UnDoneFailed=This could not be removed:
+UnRestart=Restart Windows to finish removing WSL.
+UnClose=&Close
+UnFailedLerd=some of Lerd in %1
+UnKeptPackages=Linux packages something else needs: %1
+CANotRemoved=Lerd's certificate, which Windows still trusts
+UnStepCA=Windows asks about Lerd's certificate. Choose Yes.
+UnStepPackages=Removing the Linux packages...
+UnStepWSL=Removing WSL...
 UninstallLerd=Removing Lerd from %1...
 UninstallDistro=Deleting %1...
-UninstallCA=Removing Lerd's certificate authority...
 UninstallWindows=Removing Lerd from Windows...
 
 
 [Files]
+Source: "assets\ui\*.png"; Flags: dontcopy
+; The uninstaller has the same look, and cannot unpack files of its own.
+Source: "assets\ui\*.png"; DestDir: "{app}\ui"; Flags: ignoreversion
 Source: "assets\lerd.ico"; DestDir: "{app}"; Flags: ignoreversion
 ; The logo Windows shows on lerd's notifications.
 Source: "branding\icon-512.png"; DestDir: "{app}"; DestName: "lerd.png"; Flags: ignoreversion
@@ -164,29 +245,38 @@ const
   SudoersDropIn = '/etc/sudoers.d/zz-lerd-setup';
   LxssKey = 'Software\Microsoft\Windows\CurrentVersion\Lxss';
   RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
-  { Lerd's own settings: the thumbprint of the CA Setup trusted, for uninstall. }
+  { What Setup did to Windows, for the uninstall: the thumbprint of the CA it
+    trusted, WSL and the features when it added them, and .wslconfig's new lines. }
   LerdKey = 'Software\Lerd';
   { The AppUserModelID lerd's own toasts use, shared by the desktop app. }
   ToastAppID = 'sh.lerd.Lerd';
 
 var
   Distro: String;
-  UserPage: TInputQueryWizardPage;
   FeaturesOn: Boolean;
   LinuxUser: String;
   UserExists: Boolean;
-  LerdInstalled: Boolean;
-  OptionsPage: TWizardPage;
-  DNSManaged, DNSLocalhost: TNewRadioButton;
-  ManageNode: TNewCheckBox;
+  LerdInstalled, LerdGone: Boolean;
   Failed: String;
-  DeleteDistro: Boolean;
-  DetailMemo: TNewMemo;
-  DetailsButton: TNewButton;
+  { The window being filled: the wizard, or the uninstaller's own. }
+  Host: TSetupForm;
   DownloadName: String;
   { Setup runs as someone other than the signed-in user: a standard user's UAC
     prompt was answered with a separate administrator account. }
   ForeignAccount: Boolean;
+  { What the finish page lists besides success. }
+  Warnings: String;
+
+{ A line break as a String. Written as character codes in the middle of a text,
+  it turns the whole text into ANSI, and a check mark into a question mark. }
+function NL: String;
+begin
+  Result := #13#10;
+end;
+
+procedure ShowStatus(const S: String); forward;
+procedure ShowLine(const S: String); forward;
+procedure AddDetail(const S: String); forward;
 
 function SetEnvironmentVariable(lpName, lpValue: String): BOOL;
   external 'SetEnvironmentVariableW@kernel32.dll stdcall';
@@ -315,29 +405,11 @@ begin
       Result := Result + S[I];
 end;
 
-{ AddDetail appends a line to the details box under the progress bar, keeping
-  the last 1000 lines and the newest one in view. }
-procedure AddDetail(const S: String);
-begin
-  if DetailMemo = nil then
-    Exit;
-  DetailMemo.Lines.Add(S);
-  while DetailMemo.Lines.Count > 1000 do
-    DetailMemo.Lines.Delete(0);
-  SendMessage(DetailMemo.Handle, $00B6 { EM_LINESCROLL }, 0, DetailMemo.Lines.Count);
-end;
-
 { SetStatus names the step under way, above the progress bar and as a heading
   in the details box. }
 procedure SetStatus(const S: String);
 begin
-  if IsUninstaller or (WizardForm.StatusLabel.Caption = S) then
-    Exit;
-  WizardForm.StatusLabel.Caption := S;
-  WizardForm.FilenameLabel.Caption := '';
-  if DetailMemo.Lines.Count > 0 then
-    AddDetail('');
-  AddDetail('==> ' + S);
+  ShowStatus(S);
 end;
 
 procedure ShowOutput(const S: String; const Error, FirstLine: Boolean);
@@ -349,17 +421,15 @@ begin
   if Trim(L) = '' then
     Exit;
   Log(L);
-  if IsUninstaller then
-    UninstallProgressForm.StatusLabel.Caption := Trim(L)
-  else
-  begin
-    WizardForm.FilenameLabel.Caption := Trim(L);
-    AddDetail(L);
-    { Inno disables the wizard while a command runs, which would leave Show
-      details dead for the whole install. Cancel is disabled on its own, so
-      nothing else becomes clickable. }
-    EnableWindow(WizardForm.Handle, True);
-  end;
+  ShowLine(Trim(L));
+  AddDetail(L);
+  if (Pos(CustomMessage('WarningMark'), Trim(L)) = 1) and (Length(Warnings) < 400) then
+    Warnings := Warnings + NL + Trim(L);
+  { Inno disables the window while a command runs, which would leave Show
+    details dead for the whole install. Cancel is disabled on its own, so
+    nothing else becomes clickable. }
+  if Host <> nil then
+    EnableWindow(Host.Handle, True);
 end;
 
 { Run runs a step's command hidden, streaming its output under the progress bar
@@ -560,13 +630,17 @@ begin
     Result := IdName('1000');
 end;
 
-{ LerdInstalledFor reports whether lerd is already in the user's ~/.local/bin, in
-  which case it keeps the choices it settled on and Setup does not ask again. }
-function LerdInstalledFor(const User: String): Boolean;
+{ LerdInstalledFor reports whether an install once finished here for this user. Lerd
+  keeps the choices of that one, so Setup does not ask again, also after an
+  uninstall that left the data: Lerd itself is Gone then. An install that stopped
+  halfway leaves no record, and Setup asks. }
+function LerdInstalledFor(const User: String; var Gone: Boolean): Boolean;
 var
   Lines: TArrayOfString;
 begin
-  Result := CaptureLines(WSLExe, '-d ' + Distro + ' -u ' + User + ' --cd ~ ' + Detached('sh -c', 'test -x ~/.local/bin/lerd'), Lines) = 0;
+  Result := CaptureLines(WSLExe, '-d ' + Distro + ' -u ' + User + ' --cd ~ ' + Detached('bash -lc',
+    'test -s "${XDG_DATA_HOME:-$HOME/.local/share}/lerd/installed-version" && { test -x ~/.local/bin/lerd || echo gone; }'), Lines) = 0;
+  Gone := Result and (GetArrayLength(Lines) > 0) and (Trim(Lines[GetArrayLength(Lines) - 1]) = 'gone');
 end;
 
 function ResumeRun: Boolean;
@@ -687,73 +761,789 @@ begin
   Result := True;
 end;
 
-{ CreateOptionsPage asks up front what lerd's installers would ask along the way,
-  where Setup has no terminal to show them. }
-procedure CreateOptionsPage(AfterID: Integer);
+{ The pages take after the setup lerd shows in a terminal: the logo on the left,
+  one short question at a time on the right. They ask what `lerd install` would
+  ask, and AnswersFile hands it the answers. }
+const
+  Accent = $1F33EF;
+  { The store's list of services, the one the installed lerd reads its own from. }
+  StoreIndex = 'https://raw.githubusercontent.com/lerd-env/services/main/schema/3/services/index.json';
+
+type
+  TTexts = array of TNewStaticText;
+  TRadios = array of TNewRadioButton;
+  TWinMsg = record
+    Wnd: HWND;
+    Msg: LongWord;
+    WParam, LParam: Longint;
+    Time: LongWord;
+    X, Y: Longint;
+  end;
+
 var
-  Lbl, Hint: TNewStaticText;
+  { The part of the window that belongs to the page being built. }
+  Area: TWinControl;
+  AreaWidth, AreaHeight: Integer;
+  Starts: array of Integer;
+  Mode, Frame: String;
+  Muted, Bright, Faint, Green, Back: TColor;
+  Lit, Dim, Track, Beam: TBitmapImage;
+  LogoHeight: Integer;
+  { The page being built, and how far down it is. }
+  Page: TWizardPage;
+  Y: Integer;
+  WelcomePage, ChecksPage, UserPage, SitesPage, PortsPage, DatabasePage, ServicesPage, ToolsPage, ReadyPage: TWizardPage;
+  Asked: array of TWizardPage;
+  StepLabels: TTexts;
+  HelpTexts: TTexts;
+  HelpFor: array of TWinControl;
+  UserName: TNewEdit;
+  Pass, Pass2: TPasswordEdit;
+  UserError: TNewStaticText;
+  RSite, RPort, RDB: TRadios;
+  PortsHelp: TNewStaticText;
+  CSvc: array of TNewCheckBox;
+  DBNames, SvcNames, UserTools: TArrayOfString;
+  NodeBox, McpBox, DumpBox: TNewCheckBox;
+  DumpHelp: TNewStaticText;
+  ReadyKeys, ReadyValues: TTexts;
+  BusyPorts, HighHTTP, HighHTTPS: String;
+  PreparingTitle, FinishTitle: TNewStaticText;
+  Status, Line, CAText: TNewStaticText;
+  Marks, Names: TTexts;
+  DetailMemo: TNewMemo;
+  DetailsButton, ContinueButton: TNewButton;
+  Phase, PhaseLines: Integer;
+  LineShown: DWORD;
+  Holding: Boolean;
+
+function GetTickCount: DWORD;
+  external 'GetTickCount@kernel32.dll stdcall';
+function PeekMessage(var Msg: TWinMsg; Wnd: HWND; Min, Max, Remove: LongWord): BOOL;
+  external 'PeekMessageW@user32.dll stdcall';
+function TranslateMessage(const Msg: TWinMsg): BOOL;
+  external 'TranslateMessage@user32.dll stdcall';
+function DispatchMessage(const Msg: TWinMsg): Longint;
+  external 'DispatchMessageW@user32.dll stdcall';
+
+function CM(const Name: String): String;
 begin
-  OptionsPage := CreateCustomPage(AfterID, CustomMessage('OptionsPageCaption'), CustomMessage('OptionsPageDescription'));
+  Result := CustomMessage(Name);
+end;
 
-  Lbl := TNewStaticText.Create(OptionsPage);
-  Lbl.Parent := OptionsPage.Surface;
-  Lbl.Caption := CustomMessage('OptionDNS');
-  Lbl.Font.Style := [fsBold];
+function YesNo(Yes: Boolean): String;
+begin
+  if Yes then Result := 'true' else Result := 'false';
+end;
 
-  DNSManaged := TNewRadioButton.Create(OptionsPage);
-  DNSManaged.Parent := OptionsPage.Surface;
-  DNSManaged.Top := Lbl.Top + Lbl.Height + ScaleY(8);
-  DNSManaged.Width := OptionsPage.SurfaceWidth;
-  DNSManaged.Height := ScaleY(20);
-  DNSManaged.Caption := CustomMessage('OptionDNSManaged');
-  DNSManaged.Checked := True;
+{ ---- building blocks }
 
-  DNSLocalhost := TNewRadioButton.Create(OptionsPage);
-  DNSLocalhost.Parent := OptionsPage.Surface;
-  DNSLocalhost.Top := DNSManaged.Top + DNSManaged.Height + ScaleY(4);
-  DNSLocalhost.Width := OptionsPage.SurfaceWidth;
-  DNSLocalhost.Height := ScaleY(20);
-  DNSLocalhost.Caption := CustomMessage('OptionDNSLocalhost');
+{ PictureFile finds a picture: Setup unpacks it, the uninstaller has it installed. }
+function PictureFile(const Name: String): String;
+begin
+  if IsUninstaller then
+    Result := ExpandConstant('{app}\ui\') + Name
+  else
+  begin
+    Result := ExpandConstant('{tmp}\') + Name;
+    if not FileExists(Result) then
+      ExtractTemporaryFile(Name);
+  end;
+end;
 
-  ManageNode := TNewCheckBox.Create(OptionsPage);
-  ManageNode.Parent := OptionsPage.Surface;
-  ManageNode.Top := DNSLocalhost.Top + DNSLocalhost.Height + ScaleY(24);
-  ManageNode.Width := OptionsPage.SurfaceWidth;
-  ManageNode.Height := ScaleY(20);
-  ManageNode.Caption := CustomMessage('OptionNode');
-  ManageNode.Checked := True;
+function Picture(Parent: TWinControl; const Name: String; Stretch: Boolean): TBitmapImage;
+var
+  Png: TPngImage;
+begin
+  Result := TBitmapImage.Create(Host);
+  Result.Parent := Parent;
+  Result.AutoSize := not Stretch;
+  Result.Stretch := Stretch;
+  Png := TPngImage.Create;
+  try
+    Png.LoadFromFile(PictureFile(Name));
+    Result.PngImage := Png;
+  finally
+    Png.Free;
+  end;
+end;
 
-  Hint := TNewStaticText.Create(OptionsPage);
-  Hint.Parent := OptionsPage.Surface;
-  Hint.Top := ManageNode.Top + ManageNode.Height + ScaleY(2);
-  Hint.Left := ScaleX(18);
-  Hint.Width := OptionsPage.SurfaceWidth - Hint.Left;
-  Hint.AutoSize := False;
-  Hint.WordWrap := True;
-  Hint.Height := ScaleY(30);
-  Hint.Caption := CustomMessage('OptionNodeHint');
+function Text(Parent: TWinControl; const S: String; L, T, W: Integer; C: TColor): TNewStaticText;
+begin
+  Result := TNewStaticText.Create(Host);
+  Result.Parent := Parent;
+  Result.StyleElements := Result.StyleElements - [seFont];
+  Result.Font.Color := C;
+  Result.AutoSize := False;
+  Result.WordWrap := True;
+  Result.ShowAccelChar := False;
+  Result.SetBounds(L, T, W, ScaleY(15));
+  Result.Caption := S;
+  Result.AdjustHeight;
+end;
 
-  Lbl := TNewStaticText.Create(OptionsPage);
-  Lbl.Parent := OptionsPage.Surface;
-  Lbl.Top := Hint.Top + Hint.Height + ScaleY(16);
-  Lbl.Width := OptionsPage.SurfaceWidth;
-  Lbl.AutoSize := False;
-  Lbl.WordWrap := True;
-  Lbl.Height := ScaleY(30);
-  Lbl.Caption := CustomMessage('OptionsPageSub');
+procedure Brand(Parent: TWinControl; T: Integer);
+begin
+  Text(Parent, 'LERD', 0, T, ScaleX(38), Accent).Font.Style := [fsBold];
+  if IsUninstaller then
+    Text(Parent, 'uninstall', ScaleX(40), T, ScaleX(100), Muted)
+  else
+    Text(Parent, 'setup', ScaleX(40), T, ScaleX(100), Muted);
+end;
+
+function Title(Parent: TWinControl; const S: String; T, W: Integer): TNewStaticText;
+begin
+  Result := Text(Parent, S, 0, T, W, Bright);
+  Result.Font.Size := 13;
+  Result.Font.Style := [fsBold];
+  Result.AdjustHeight;
+end;
+
+{ Heading fills the top of a page and returns the label that says which step it is. }
+function Heading(const S: String; Question: Boolean): TNewStaticText;
+begin
+  Brand(Area, 0);
+  Y := ScaleY(30);
+  if Question then
+  begin
+    Result := Text(Area, ' ', 0, Y, AreaWidth, Muted);
+    Y := Y + ScaleY(18);
+  end;
+  Y := Y + Title(Area, S, Y, AreaWidth).Height + ScaleY(14);
+end;
+
+{ NewPage starts a page under the last one. One with a question counts as a step. }
+procedure NewPage(const S: String; Question: Boolean);
+var
+  N, After: Integer;
+  Step: TNewStaticText;
+begin
+  if Page = nil then After := wpWelcome else After := Page.ID;
+  Page := CreateCustomPage(After, '', '');
+  Area := Page.Surface;
+  AreaWidth := Page.SurfaceWidth;
+  Step := Heading(S, Question);
+  if Question then
+  begin
+    N := GetArrayLength(Asked);
+    SetArrayLength(Asked, N + 1);
+    SetArrayLength(StepLabels, N + 1);
+    Asked[N] := Page;
+    StepLabels[N] := Step;
+  end;
+end;
+
+{ Centre moves what is on a page to the middle, beside the logo. }
+procedure Centre(Surface: TWinControl);
+var
+  I, D: Integer;
+begin
+  D := (AreaHeight - Y) div 2;
+  if D < 0 then
+    D := 0;
+  for I := 0 to Surface.ControlCount - 1 do
+    Surface.Controls[I].Top := Surface.Controls[I].Top + D;
+end;
+
+procedure Para(const S: String);
+begin
+  Y := Y + Text(Area, S, 0, Y, AreaWidth, Bright).Height + ScaleY(11);
+end;
+
+procedure Note(const S: String);
+begin
+  Y := Y + ScaleY(4) + Text(Area, S, 0, Y + ScaleY(4), AreaWidth, Muted).Height;
+end;
+
+{ A click on the line under a choice counts as one on the choice. }
+procedure HelpClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  for I := 0 to GetArrayLength(HelpTexts) - 1 do
+    if Sender = HelpTexts[I] then
+      if HelpFor[I] is TNewRadioButton then
+        TNewRadioButton(HelpFor[I]).Checked := True
+      else
+        TNewCheckBox(HelpFor[I]).Checked := not TNewCheckBox(HelpFor[I]).Checked;
+end;
+
+function Help(Control: TWinControl; const S: String): TNewStaticText;
+var
+  N: Integer;
+begin
+  N := GetArrayLength(HelpTexts);
+  SetArrayLength(HelpTexts, N + 1);
+  SetArrayLength(HelpFor, N + 1);
+  Result := Text(Area, S, ScaleX(16), Y, AreaWidth - ScaleX(16), Muted);
+  Result.OnClick := @HelpClick;
+  HelpTexts[N] := Result;
+  HelpFor[N] := Control;
+  Y := Y + Result.Height + ScaleY(10);
+end;
+
+procedure Radio(var Group: TRadios; const S, About: String);
+var
+  N: Integer;
+  B: TNewRadioButton;
+begin
+  N := GetArrayLength(Group);
+  SetArrayLength(Group, N + 1);
+  B := TNewRadioButton.Create(Host);
+  B.Parent := Area;
+  B.StyleElements := B.StyleElements - [seFont];
+  B.Font.Color := Bright;
+  B.SetBounds(0, Y, AreaWidth, ScaleY(17));
+  B.Caption := S;
+  B.Checked := N = 0;
+  { Ahead of the help lines, which an arrow key would stop at. }
+  B.TabOrder := N;
+  Group[N] := B;
+  Y := Y + ScaleY(18);
+  Help(B, About);
+end;
+
+function Check(const S: String; On: Boolean): TNewCheckBox;
+begin
+  Result := TNewCheckBox.Create(Host);
+  Result.Parent := Area;
+  Result.StyleElements := Result.StyleElements - [seFont];
+  Result.Font.Color := Bright;
+  Result.SetBounds(0, Y, AreaWidth, ScaleY(17));
+  Result.Caption := S;
+  Result.Checked := On;
+  Y := Y + ScaleY(18);
+end;
+
+procedure Field(Edit: TCustomEdit; const Caption: String);
+begin
+  Text(Area, Caption, 0, Y, AreaWidth, Bright);
+  Edit.Parent := Area;
+  Edit.SetBounds(0, Y + ScaleY(17), ScaleX(230), ScaleY(23));
+  Y := Y + ScaleY(48);
+end;
+
+{ SetLook picks the colours for light or dark, and the logo drawn at the size it
+  shows, so the closest one to this DPI. }
+procedure SetLook;
+var
+  Percents: array of Integer;
+  I: Integer;
+begin
+  if IsDarkInstallMode then
+  begin
+    Mode := 'dark'; Back := StrToColor('#0f1115');
+    Muted := StrToColor('#948a8c'); Bright := StrToColor('#f0e8e8');
+    Faint := StrToColor('#645c60'); Green := StrToColor('#4ade80');
+  end
+  else
+  begin
+    Mode := 'light'; Back := StrToColor('#ffffff');
+    Muted := StrToColor('#685e60'); Bright := StrToColor('#20181a');
+    Faint := StrToColor('#a89c9e'); Green := StrToColor('#15803d');
+  end;
+  Percents := [100, 125, 150, 175, 200, 250];
+  Frame := '100';
+  for I := 0 to 5 do
+    if ScaleX(100) >= Percents[I] - 8 then
+      Frame := IntToStr(Percents[I]);
+end;
+
+{ DrawFrame draws the footer from Foot down and the logo in the L wide space
+  before the pages. The dim logo lies over the lit one. }
+procedure DrawFrame(L, Foot: Integer);
+var
+  Footer: TBitmapImage;
+begin
+  Footer := Picture(Host, 'foot-' + Mode + '.png', True);
+  Footer.SetBounds(0, Foot, Host.ClientWidth, Host.ClientHeight - Foot);
+  Footer.SendToBack;
+  Picture(Host, 'line-' + Mode + '.png', True).SetBounds(0, Foot, Host.ClientWidth, 1);
+  Lit := Picture(Host, 'lit-' + Mode + '-' + Frame + '.png', False);
+  Dim := Picture(Host, 'dim-' + Mode + '-' + Frame + '.png', False);
+  LogoHeight := Lit.Height;
+  Lit.SetBounds((L - Lit.Width) div 2, (Foot - LogoHeight) div 2, Lit.Width, LogoHeight);
+  Dim.AutoSize := False;
+  Dim.SetBounds(Lit.Left, Lit.Top, Lit.Width, LogoHeight);
+end;
+
+{ ---- what the questions depend on }
+
+procedure AddService(const Row: String);
+var
+  Parts: TArrayOfString;
+  N: Integer;
+begin
+  Parts := StringSplit(Row, ['|'], stAll);
+  if GetArrayLength(Parts) <> 5 then
+    Exit;
+  if Parts[0] = 'db' then
+  begin
+    N := GetArrayLength(DBNames);
+    SetArrayLength(DBNames, N + 1);
+    DBNames[N] := Parts[1];
+  end
+  else
+  begin
+    N := GetArrayLength(SvcNames);
+    SetArrayLength(SvcNames, N + 1);
+    SvcNames[N] := Parts[1];
+  end;
+end;
+
+{ ReadMachine asks for the ports in use and the store's default services, with the
+  databases that stand in for one of them, in the order lerd lists them. Without an
+  answer from the store the page has its defaults of today. }
+function ReadMachine: TArrayOfString;
+var
+  Lines: TArrayOfString;
+  I, N: Integer;
+begin
+  PowerShell('$l = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | ForEach-Object LocalPort); ' +
+    '$h = 18080; $s = 18443; while (($l -contains $h) -or ($l -contains $s)) { $h++; $s++ }; ' +
+    '''busy|'' + ((80, 443 | Where-Object { $l -contains $_ }) -join '' and ''); ''http|'' + $h; ''https|'' + $s; ' +
+    'try { [Net.ServicePointManager]::SecurityProtocol = ''Tls12''; ' +
+    '$all = (Invoke-RestMethod -TimeoutSec 8 ''' + StoreIndex + ''').services; ' +
+    '$d = @($all | Where-Object default | ForEach-Object name); ' +
+    '$db = { $_.category -eq ''databases'' }; ' +
+    '$row = { param($k, $s) $v = $s.versions | Where-Object tag -eq $s.default_version | Select-Object -First 1; ' +
+      '$t = $s.description.TrimEnd(''.'') + ''.''; if ($v) { $n = $v.label; if (-not $n) { $n = $v.tag }; $t += '' Installs '' + ($n -replace '' \(default\)$'') + ''.'' }; ' +
+      '$on = 0; if ($s.category -in ''cache'', ''mail'') { $on = 1 }; ($k, $s.name, $s.label, $t, $on) -join ''|'' }; ' +
+    '$all | Where-Object $db | Where-Object { $d -contains $_.name -or ($_.env_role -and $d -contains $_.env_role) } | ' +
+      'Sort-Object { if ($_.env_role) { $_.env_role } else { $_.name } }, { [string]$_.env_role } | ForEach-Object { & $row ''db'' $_ }; ' +
+    '$all | Where-Object { $_.default -and $_.category -ne ''databases'' } | ForEach-Object { & $row ''svc'' $_ } } catch { }', Lines);
+  for I := 0 to GetArrayLength(Lines) - 1 do
+    if Pos('busy|', Lines[I]) = 1 then
+      BusyPorts := Copy(Lines[I], 6, 20)
+    else if Pos('http|', Lines[I]) = 1 then
+      HighHTTP := Copy(Lines[I], 6, 5)
+    else if Pos('https|', Lines[I]) = 1 then
+      HighHTTPS := Copy(Lines[I], 7, 5)
+    else
+    begin
+      N := GetArrayLength(Result);
+      SetArrayLength(Result, N + 1);
+      Result[N] := Lines[I];
+      AddService(Lines[I]);
+    end;
+  if (GetArrayLength(DBNames) > 0) and (GetArrayLength(SvcNames) > 0) then
+    Exit;
+  Log('The service store did not answer; offering the built-in list');
+  SetArrayLength(DBNames, 0);
+  SetArrayLength(SvcNames, 0);
+  Result := ['db|mysql|MySQL|MySQL database.|0', 'db|mariadb|MariaDB|MariaDB, in place of MySQL.|0',
+    'db|postgres|PostgreSQL|PostgreSQL with PostGIS.|0', 'svc|redis|Redis|Redis in-memory store.|1',
+    'svc|mailpit|Mailpit|Mailpit SMTP catcher.|1', 'svc|meilisearch|Meilisearch|Meilisearch search engine.|0',
+    'svc|rustfs|RustFS|RustFS S3-compatible object storage.|0'];
+  for I := 0 to GetArrayLength(Result) - 1 do
+    AddService(Result[I]);
+end;
+
+{ ReadUserTools lists the database tools the user has in the distro already. }
+procedure ReadUserTools;
+begin
+  if UserExists and not LerdInstalled then
+    CaptureLines(WSLExe, AsUser('for t in mysqldump pg_dump; do p=$(command -v $t); case "$p" in ""|*/lerd/*) ;; *) echo $t;; esac; done'), UserTools);
+end;
+
+function HighPorts: Boolean;
+begin
+  Result := (BusyPorts <> '') and RPort[1].Checked;
+end;
+
+function DatabaseName: String;
+var
+  I: Integer;
+begin
+  Result := 'none';
+  for I := 0 to GetArrayLength(DBNames) - 1 do
+    if RDB[I].Checked then
+      Result := DBNames[I];
+end;
+
+{ DumpTool is the user's own dump tool for the database picked, '' without one. }
+function DumpTool: String;
+var
+  I: Integer;
+  Want: String;
+begin
+  Result := '';
+  if DatabaseName = 'none' then
+    Exit;
+  if Pos('postgres', DatabaseName) = 1 then Want := 'pg_dump' else Want := 'mysqldump';
+  for I := 0 to GetArrayLength(UserTools) - 1 do
+    if UserTools[I] = Want then
+      Result := Want;
+end;
+
+{ ---- the progress page }
+
+procedure DrawProgress;
+var
+  Percent: Integer;
+begin
+  if Status = nil then
+    Exit;
+  if Phase < GetArrayLength(Names) then
+    Percent := Starts[Phase] + (Starts[Phase + 1] - Starts[Phase]) * PhaseLines div (PhaseLines + 40)
+  else
+    Percent := 100;
+  Beam.Width := Track.Width * Percent div 100;
+  { Setup lights the logo from below, the uninstall darkens it from above. }
+  if not IsUninstaller then
+    Percent := 100 - Percent;
+  Dim.Height := LogoHeight * Percent div 100;
+  Dim.Visible := Percent > 0;
+end;
+
+{ SetPhase moves on to phase N, with the ones before it done. }
+procedure SetPhase(N: Integer);
+var
+  I: Integer;
+begin
+  Phase := N;
+  PhaseLines := 0;
+  for I := 0 to GetArrayLength(Names) - 1 do
+  begin
+    Names[I].Font.Style := [];
+    if I < N then
+    begin
+      Marks[I].Caption := #$2713;
+      Names[I].Font.Color := Bright;
+    end
+    else if I = N then
+    begin
+      Marks[I].Caption := #$203A;
+      Names[I].Font.Color := Bright;
+      Names[I].Font.Style := [fsBold];
+    end;
+  end;
+  DrawProgress;
+end;
+
+{ ShowLine shows the newest line of output, a few times a second at most: each
+  change repaints it, which flickers, and a download redraws its bar in between. }
+procedure ShowLine(const S: String);
+begin
+  if Status = nil then
+    Exit;
+  if (S = '') or ((GetTickCount - LineShown > 200) and (Copy(S, 1, 1) <> '[')) then
+  begin
+    Line.Caption := S;
+    LineShown := GetTickCount;
+  end;
+  PhaseLines := PhaseLines + 1;
+  DrawProgress;
+end;
+
+{ AddDetail appends a line to the details box, keeping the last 1000 lines and the
+  newest one in view. }
+procedure AddDetail(const S: String);
+begin
+  if DetailMemo = nil then
+    Exit;
+  DetailMemo.Lines.Add(S);
+  while DetailMemo.Lines.Count > 1000 do
+    DetailMemo.Lines.Delete(0);
+  SendMessage(DetailMemo.Handle, $00B6 { EM_LINESCROLL }, 0, DetailMemo.Lines.Count);
+end;
+
+procedure ShowStatus(const S: String);
+begin
+  if (Status = nil) or (Status.Caption = S) then
+    Exit;
+  Status.Caption := S;
+  Line.Caption := '';
+  if DetailMemo.Lines.Count > 0 then
+    AddDetail('');
+  AddDetail('==> ' + S);
+end;
+
+procedure ShowPhases(Yes: Boolean);
+var
+  I: Integer;
+begin
+  for I := 0 to GetArrayLength(Names) - 1 do
+  begin
+    Names[I].Visible := Yes;
+    Marks[I].Visible := Yes;
+  end;
 end;
 
 procedure DetailsButtonClick(Sender: TObject);
 begin
   DetailMemo.Visible := not DetailMemo.Visible;
+  ShowPhases(not DetailMemo.Visible);
   if DetailMemo.Visible then
-    DetailsButton.Caption := CustomMessage('HideDetails')
+    DetailsButton.Caption := CM('HideDetails')
   else
-    DetailsButton.Caption := CustomMessage('ShowDetails');
+    DetailsButton.Caption := CM('ShowDetails');
+end;
+
+procedure ContinueClick(Sender: TObject);
+begin
+  Holding := False;
+end;
+
+{ AskForCA says what Windows is about to ask, and waits until it was read. }
+procedure AskForCA;
+var
+  Msg: TWinMsg;
+  Details: Boolean;
+begin
+  Details := DetailMemo.Visible;
+  Status.Caption := CM('CATitle');
+  Line.Caption := '';
+  DetailMemo.Visible := False;
+  DetailsButton.Visible := False;
+  ShowPhases(False);
+  CAText.Visible := True;
+  ContinueButton.Visible := True;
+  EnableWindow(WizardForm.Handle, True);
+  WizardForm.ActiveControl := ContinueButton;
+  Holding := True;
+  while Holding do
+    if PeekMessage(Msg, 0, 0, 0, 1) then
+    begin
+      { A loop of its own does not press the default button on Enter. }
+      if (Msg.Msg = $0100 { WM_KEYDOWN }) and (Msg.WParam = 13) then
+        Holding := False;
+      TranslateMessage(Msg);
+      DispatchMessage(Msg);
+    end
+    else
+      Sleep(20);
+  ContinueButton.Visible := False;
+  CAText.Visible := False;
+  DetailsButton.Visible := True;
+  DetailMemo.Visible := Details;
+  ShowPhases(not Details);
+  Status.Caption := CM('StepCA');
+end;
+
+{ CreateProgress puts the bar, the phases and the details on Area. How much a step
+  prints is the only sign of how far along it is, between its Starts and the next. }
+procedure CreateProgress(const Phases: TArrayOfString; const Percents: array of Integer);
+var
+  I: Integer;
+begin
+  SetArrayLength(Starts, GetArrayLength(Percents));
+  for I := 0 to GetArrayLength(Percents) - 1 do
+    Starts[I] := Percents[I];
+  Brand(Area, 0);
+  Status := Text(Area, ' ', 0, ScaleY(30), AreaWidth, Bright);
+  Track := Picture(Area, 'track-' + Mode + '.png', True);
+  Track.SetBounds(0, ScaleY(54), AreaWidth, ScaleY(4));
+  Beam := Picture(Area, 'beam.png', True);
+  Beam.SetBounds(0, ScaleY(54), 0, ScaleY(4));
+  Line := Text(Area, ' ', 0, ScaleY(64), AreaWidth, Muted);
+  Line.WordWrap := False;
+  Y := ScaleY(90);
+  SetArrayLength(Marks, GetArrayLength(Phases));
+  SetArrayLength(Names, GetArrayLength(Phases));
+  DetailMemo := TNewMemo.Create(Host);
+  DetailMemo.Parent := Area;
+  DetailMemo.Visible := False;
+  DetailMemo.SetBounds(0, Y, AreaWidth, ScaleY(20) * 9);
+  DetailMemo.ReadOnly := True;
+  DetailMemo.WordWrap := True;
+  DetailMemo.ScrollBars := ssVertical;
+  DetailMemo.Font.Name := 'Consolas';
+  DetailMemo.Font.Size := 8;
+  for I := 0 to GetArrayLength(Phases) - 1 do
+  begin
+    Marks[I] := Text(Area, ' ', 0, Y + ScaleY(20) * I, ScaleX(16), Green);
+    Marks[I].Font.Style := [fsBold];
+    Names[I] := Text(Area, Phases[I], ScaleX(19), Y + ScaleY(20) * I, AreaWidth - ScaleX(19), Faint);
+  end;
+  Y := Y + ScaleY(20) * 9 + ScaleY(10);
+  DetailsButton := TNewButton.Create(Host);
+  DetailsButton.Parent := Area;
+  DetailsButton.SetBounds(0, Y, ScaleX(96), ScaleY(25));
+  DetailsButton.Caption := CM('ShowDetails');
+  DetailsButton.OnClick := @DetailsButtonClick;
+  Y := Y + DetailsButton.Height;
+end;
+
+procedure CreateProgressPage;
+var
+  Phases: TArrayOfString;
+begin
+  Area := WizardForm.InstallingPage;
+  AreaWidth := WizardForm.InnerNotebook.Width;
+  WizardForm.StatusLabel.Visible := False;
+  WizardForm.FilenameLabel.Visible := False;
+  WizardForm.ProgressGauge.Visible := False;
+  CAText := Text(Area, CM('CAPrompt'), 0, ScaleY(90), AreaWidth, Bright);
+  CAText.Visible := False;
+  if AppOnly then
+  begin
+    Phases := ['Desktop app'];
+    CreateProgress(Phases, [0, 100]);
+  end
+  else
+  begin
+    Phases := ['WSL', 'Ubuntu', 'Linux packages', 'Desktop app', 'Lerd', 'Windows integration', 'Start'];
+    { Lerd itself is most of the wait. }
+    CreateProgress(Phases, [0, 10, 25, 37, 45, 82, 90, 100]);
+  end;
+  Centre(Area);
+  ContinueButton := TNewButton.Create(Host);
+  ContinueButton.Parent := WizardForm;
+  ContinueButton.SetBounds(WizardForm.NextButton.Left, WizardForm.NextButton.Top, WizardForm.NextButton.Width, WizardForm.NextButton.Height);
+  ContinueButton.Caption := CM('Continue');
+  ContinueButton.OnClick := @ContinueClick;
+  ContinueButton.Visible := False;
+end;
+
+{ ---- the pages }
+
+procedure CheckRow(Done: Boolean; const Name, S: String);
+begin
+  if Done then
+    Text(Area, #$2713, 0, Y, ScaleX(16), Green)
+  else
+    Text(Area, #$2193, 0, Y, ScaleX(16), Accent);
+  Text(Area, Name, ScaleX(19), Y, AreaWidth - ScaleX(19), Bright);
+  Y := Y + ScaleY(17);
+  Y := Y + Text(Area, S, ScaleX(19), Y, AreaWidth - ScaleX(19), Muted).Height + ScaleY(9);
+end;
+
+{ CreateChecksPage lists what is here already and what Setup adds. }
+procedure CreateChecksPage;
+var
+  HasWSL: Boolean;
+begin
+  NewPage(CM('ChecksTitle'), False);
+  if MirroredSupported then
+    CheckRow(True, 'Windows', CM('CheckWindows'))
+  else
+    CheckRow(True, 'Windows', CM('CheckNoMirrored'));
+  if FeaturesOn then
+    CheckRow(True, 'WSL features', CM('CheckFeaturesOn'))
+  else
+    CheckRow(False, 'WSL features', CM('CheckFeaturesOff'));
+  HasWSL := FeaturesOn and WSLReady;
+  if HasWSL then
+    CheckRow(True, 'WSL', CM('CheckInstalled'))
+  else
+    CheckRow(False, 'WSL', CM('CheckWSL'));
+  if UserExists then
+    CheckRow(True, 'Ubuntu', FmtMessage(CM('CheckDistroUserUsed'), [Distro, LinuxUser]))
+  else if HasWSL and DistroInstalled then
+    CheckRow(True, 'Ubuntu', FmtMessage(CM('CheckDistroUsed'), [Distro]))
+  else
+    CheckRow(False, 'Ubuntu', FmtMessage(CM('CheckDistro'), [Distro]));
+  if LerdGone then
+    CheckRow(False, 'Lerd', CM('CheckLerdKept'))
+  else if LerdInstalled then
+    CheckRow(True, 'Lerd', CM('CheckLerdUsed'))
+  else
+    CheckRow(False, 'Lerd', CM('CheckLerd'));
+  Centre(Area);
+  ChecksPage := Page;
+end;
+
+procedure CreateUserPage;
+begin
+  NewPage(CM('UserTitle'), True);
+  Para(CM('UserWhy'));
+  UserName := TNewEdit.Create(WizardForm);
+  Field(UserName, CM('UserName'));
+  UserName.Text := LinuxUsername(GetUserNameString);
+  Pass := TPasswordEdit.Create(WizardForm);
+  Field(Pass, CM('UserPassword'));
+  Pass2 := TPasswordEdit.Create(WizardForm);
+  Field(Pass2, CM('UserPasswordConfirm'));
+  UserError := Text(Area, ' ', 0, Y, AreaWidth, Accent);
+  Y := Y + ScaleY(30);
+  Centre(Area);
+  UserPage := Page;
+end;
+
+procedure CreateQuestions;
+var
+  Rows, Parts: TArrayOfString;
+  I, N: Integer;
+begin
+  if FeaturesOn and not LerdInstalled then
+    Rows := ReadMachine;
+
+  NewPage(CM('SitesTitle'), True);
+  SitesPage := Page;
+  Radio(RSite, CM('SitesTest'), CM('SitesTestHelp'));
+  Radio(RSite, CM('SitesLocalhost'), CM('SitesLocalhostHelp'));
+  Centre(Area);
+
+  NewPage(CM('PortsTitle'), True);
+  PortsPage := Page;
+  Radio(RPort, CM('PortsLow'), FmtMessage(CM('PortsLowHelp'), [BusyPorts]));
+  Radio(RPort, FmtMessage(CM('PortsHigh'), [HighHTTP, HighHTTPS]), FmtMessage(CM('PortsHighHelp'), ['https://myapp.test:' + HighHTTPS]));
+  PortsHelp := HelpTexts[GetArrayLength(HelpTexts) - 1];
+  Centre(Area);
+
+  NewPage(CM('DatabaseTitle'), True);
+  DatabasePage := Page;
+  for I := 0 to GetArrayLength(Rows) - 1 do
+  begin
+    Parts := StringSplit(Rows[I], ['|'], stAll);
+    if Parts[0] = 'db' then
+      Radio(RDB, Parts[2], Parts[3]);
+  end;
+  Radio(RDB, CM('DatabaseNone'), CM('DatabaseNoneHelp'));
+  Note(CM('MoreLater'));
+  Centre(Area);
+
+  NewPage(CM('ServicesTitle'), True);
+  ServicesPage := Page;
+  for I := 0 to GetArrayLength(Rows) - 1 do
+  begin
+    Parts := StringSplit(Rows[I], ['|'], stAll);
+    if Parts[0] <> 'svc' then
+      Continue;
+    N := GetArrayLength(CSvc);
+    SetArrayLength(CSvc, N + 1);
+    CSvc[N] := Check(Parts[2], Parts[4] = '1');
+    Help(CSvc[N], Parts[3]);
+  end;
+  Note(CM('MoreLater'));
+  Centre(Area);
+
+  NewPage(CM('ToolsTitle'), True);
+  ToolsPage := Page;
+  NodeBox := Check(CM('ToolsNode'), True);
+  Help(NodeBox, CM('ToolsNodeHelp'));
+  McpBox := Check(CM('ToolsMCP'), True);
+  Help(McpBox, CM('ToolsMCPHelp'));
+  DumpBox := Check(' ', False);
+  DumpHelp := Help(DumpBox, FmtMessage(CM('ToolsDumpHelp'), ['mysql', 'mysqldump']));
+  Centre(Area);
+end;
+
+procedure CreateReadyPage;
+var
+  Keys: TArrayOfString;
+  I: Integer;
+begin
+  NewPage(CM('ReadyTitle'), True);
+  ReadyPage := Page;
+  Keys := ['Linux', 'User', 'Sites', 'Database', 'Services', 'Tools', 'Windows'];
+  SetArrayLength(ReadyKeys, GetArrayLength(Keys));
+  SetArrayLength(ReadyValues, GetArrayLength(Keys));
+  for I := 0 to GetArrayLength(Keys) - 1 do
+  begin
+    ReadyKeys[I] := Text(Area, Keys[I], 0, Y, ScaleX(80), Muted);
+    ReadyValues[I] := Text(Area, ' ', ScaleX(84), Y, AreaWidth - ScaleX(84), Bright);
+  end;
+  Y := Y + ScaleY(210);
+  Centre(Area);
 end;
 
 procedure InitializeWizard;
+var
+  Foot, L, W: Integer;
 begin
+  Host := WizardForm;
   { Every probe below asks wsl.exe, which can boot the distro; an app update
     has no business there. }
   if AppOnly then
@@ -763,117 +1553,205 @@ begin
   if not AppOnly and FeaturesOn and WSLInstalled and DistroInstalled then
     LinuxUser := ExistingUser;
   UserExists := LinuxUser <> '';
-  LerdInstalled := AppOnly or (UserExists and LerdInstalledFor(LinuxUser));
+  LerdInstalled := AppOnly or (UserExists and LerdInstalledFor(LinuxUser, LerdGone));
+  ReadUserTools;
 
-  UserPage := CreateInputQueryPage(wpLicense, CustomMessage('UserPageCaption'),
-    CustomMessage('UserPageDescription'), CustomMessage('UserPageSub'));
-  UserPage.Add(CustomMessage('UserName'), False);
-  UserPage.Add(CustomMessage('UserPassword'), True);
-  UserPage.Add(CustomMessage('UserPasswordConfirm'), True);
-  UserPage.Values[0] := LinuxUsername(GetUserNameString);
+  SetLook;
+  Foot := WizardForm.NextButton.Top - ScaleY(12);
+  L := ScaleX(302);
+  W := WizardForm.ClientWidth - L - ScaleX(34);
+  WizardForm.MainPanel.Visible := False;
+  WizardForm.WizardBitmapImage2.Visible := False;
+  WizardForm.OuterNotebook.SetBounds(L, 0, W, Foot);
+  WizardForm.InnerNotebook.SetBounds(0, 0, W, Foot);
+  AreaHeight := Foot;
+  DrawFrame(L, Foot);
 
-  CreateOptionsPage(UserPage.ID);
+  NewPage(CM('WelcomeTitle'), False);
+  WelcomePage := Page;
+  Para(CM('WelcomeWhat'));
+  Para(CM('WelcomeHow'));
+  Para(CM('WelcomeNext'));
+  Centre(Area);
+  CreateChecksPage;
+  CreateUserPage;
+  CreateQuestions;
+  CreateReadyPage;
+  CreateProgressPage;
 
-  { The status line above the progress bar is enough for most installs; the
-    full output stays one click away. }
-  DetailsButton := TNewButton.Create(WizardForm);
-  DetailsButton.Parent := WizardForm.InstallingPage;
-  DetailsButton.Left := WizardForm.ProgressGauge.Left;
-  DetailsButton.Top := WizardForm.ProgressGauge.Top + WizardForm.ProgressGauge.Height + ScaleY(12);
-  DetailsButton.Width := ScaleX(110);
-  DetailsButton.Height := WizardForm.NextButton.Height;
-  DetailsButton.Caption := CustomMessage('ShowDetails');
-  DetailsButton.OnClick := @DetailsButtonClick;
-
-  DetailMemo := TNewMemo.Create(WizardForm);
-  DetailMemo.Parent := WizardForm.InstallingPage;
-  DetailMemo.Visible := False;
-  DetailMemo.Left := WizardForm.ProgressGauge.Left;
-  DetailMemo.Top := DetailsButton.Top + DetailsButton.Height + ScaleY(8);
-  DetailMemo.Width := WizardForm.ProgressGauge.Width;
-  DetailMemo.Height := WizardForm.InstallingPage.ClientHeight - DetailMemo.Top;
-  DetailMemo.Anchors := [akLeft, akTop, akRight, akBottom];
-  DetailMemo.ReadOnly := True;
-  DetailMemo.WordWrap := True;
-  DetailMemo.ScrollBars := ssVertical;
-  DetailMemo.Font.Name := 'Consolas';
-  DetailMemo.Font.Size := 8;
+  Brand(WizardForm.PreparingPage, Foot div 2 - ScaleY(90));
+  PreparingTitle := Title(WizardForm.PreparingPage, CM('StepFeatures'), Foot div 2 - ScaleY(60), W);
+  WizardForm.PreparingErrorBitmapImage.SetBounds(-ScaleX(100), 0, 1, 1);
+  WizardForm.PreparingLabel.StyleElements := WizardForm.PreparingLabel.StyleElements - [seFont];
+  WizardForm.PreparingLabel.Font.Color := Bright;
+  WizardForm.PreparingLabel.SetBounds(0, Foot div 2 - ScaleY(22), W, ScaleY(15));
+  WizardForm.PreparingYesRadio.Left := 0;
+  WizardForm.PreparingYesRadio.Width := W;
+  WizardForm.PreparingNoRadio.Left := 0;
+  WizardForm.PreparingNoRadio.Width := W;
+  WizardForm.FinishedHeadingLabel.Visible := False;
+  Brand(WizardForm.FinishedPage, Foot div 2 - ScaleY(130));
+  FinishTitle := Title(WizardForm.FinishedPage, CM('DoneTitle'), Foot div 2 - ScaleY(100), W);
 end;
 
 function ShouldSkipPage(PageID: Integer): Boolean;
+var
+  I: Integer;
 begin
   Result := False;
-  if ((PageID = wpWelcome) or (PageID = wpLicense)) and ResumeRun then
-    Result := True;
-  { The user is asked for after the restart, so it is not typed twice. }
-  if (PageID = UserPage.ID) and (not FeaturesOn or UserExists) then
-    Result := True;
-  if (PageID = OptionsPage.ID) and (not FeaturesOn or LerdInstalled) then
-    Result := True;
-  if AppOnly and ((PageID = UserPage.ID) or (PageID = OptionsPage.ID)) then
-    Result := True;
+  if PageID = WelcomePage.ID then
+    Result := AppOnly or ResumeRun
+  else if PageID = ChecksPage.ID then
+    Result := AppOnly
+  { Asked for after the restart, so nothing is typed twice. }
+  else if PageID = UserPage.ID then
+    Result := AppOnly or not FeaturesOn or UserExists
+  else if PageID = PortsPage.ID then
+    Result := not FeaturesOn or LerdInstalled or (BusyPorts = '')
+  else if PageID = ReadyPage.ID then
+    Result := AppOnly or not FeaturesOn
+  else
+    for I := 0 to GetArrayLength(Asked) - 1 do
+      if PageID = Asked[I].ID then
+        Result := not FeaturesOn or LerdInstalled;
+end;
+
+function UserProblem: String;
+var
+  U: String;
+begin
+  U := Trim(UserName.Text);
+  Result := '';
+  if not ValidUsername(U) then
+    Result := CM('BadUserName')
+  else if ReservedUsername(U) then
+    Result := FmtMessage(CM('ReservedUserName'), [U])
+  else if Pass.Text = '' then
+    Result := CM('EmptyPassword')
+  else if Pass.Text <> Pass2.Text then
+    Result := CM('PasswordMismatch');
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
 var
-  U: String;
+  Problem: String;
 begin
   Result := True;
-  if AppOnly or (CurPageID <> UserPage.ID) then
+  if CurPageID <> UserPage.ID then
     Exit;
-  U := Trim(UserPage.Values[0]);
-  if not ValidUsername(U) then
-    MsgBox(CustomMessage('BadUserName'), mbError, MB_OK)
-  else if ReservedUsername(U) then
-    MsgBox(FmtMessage(CustomMessage('ReservedUserName'), [U]), mbError, MB_OK)
-  else if UserPage.Values[1] = '' then
-    MsgBox(CustomMessage('EmptyPassword'), mbError, MB_OK)
-  else if UserPage.Values[1] <> UserPage.Values[2] then
-    MsgBox(CustomMessage('PasswordMismatch'), mbError, MB_OK)
-  else
-  begin
-    LinuxUser := U;
-    Exit;
-  end;
-  Result := False;
+  Problem := UserProblem;
+  UserError.Caption := Problem;
+  UserError.AdjustHeight;
+  Result := Problem = '';
+  if Result then
+    LinuxUser := Trim(UserName.Text);
 end;
 
-function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo,
-  MemoComponentsInfo, MemoGroupInfo, MemoTasksInfo: String): String;
+procedure FillPorts;
 begin
-  if not FeaturesOn then
-  begin
-    Result := CustomMessage('ReadyRestart');
-    Exit;
-  end;
-  Result := CustomMessage('ReadySteps') + NewLine;
-  if not MirroredSupported then
-    Result := CustomMessage('ReadyNoMirrored') + NewLine + NewLine + Result;
-  if not WSLReady then
-    Result := Result + Space + '- ' + CustomMessage('ReadyWSL') + NewLine;
-  if not DistroInstalled then
-    Result := Result + Space + '- ' + FmtMessage(CustomMessage('ReadyDistro'), [Distro]) + NewLine;
-  if UserExists then
-    Result := Result + Space + '- ' + FmtMessage(CustomMessage('ReadyUserExisting'), [LinuxUser]) + NewLine
+  if RSite[0].Checked then
+    PortsHelp.Caption := FmtMessage(CM('PortsHighHelp'), ['https://myapp.test:' + HighHTTPS])
   else
-    Result := Result + Space + '- ' + FmtMessage(CustomMessage('ReadyUser'), [LinuxUser]) + NewLine;
-  Result := Result + Space + '- ' + CustomMessage('ReadyLerd') + NewLine;
-  if not LerdInstalled then
+    PortsHelp.Caption := FmtMessage(CM('PortsHighHelp'), ['http://myapp.localhost:' + HighHTTP]);
+end;
+
+procedure FillTools;
+var
+  Client: String;
+begin
+  DumpBox.Visible := DumpTool <> '';
+  DumpHelp.Visible := DumpBox.Visible;
+  if DumpTool = 'pg_dump' then Client := 'psql' else Client := 'mysql';
+  DumpBox.Caption := FmtMessage(CM('ToolsDump'), [DumpTool]);
+  DumpHelp.Caption := FmtMessage(CM('ToolsDumpHelp'), [Client, DumpTool]);
+end;
+
+procedure FillReady;
+var
+  I, T: Integer;
+  S: String;
+begin
+  if DistroInstalled then
+    ReadyValues[0].Caption := FmtMessage(CM('ReadyLinuxUsed'), [Distro])
+  else
+    ReadyValues[0].Caption := FmtMessage(CM('ReadyLinuxNew'), [Distro]);
+  if UserExists then
+    ReadyValues[1].Caption := FmtMessage(CM('ReadyUserUsed'), [LinuxUser])
+  else
+    ReadyValues[1].Caption := FmtMessage(CM('ReadyUserNew'), [LinuxUser]);
+
+  if RSite[0].Checked then S := CM('ReadyTest') else S := CM('SitesLocalhost');
+  if HighPorts then
+    S := FmtMessage(CM('ReadyPorts'), [S, HighHTTP, HighHTTPS]);
+  ReadyValues[2].Caption := S;
+
+  for I := 0 to GetArrayLength(RDB) - 1 do
+    if RDB[I].Checked then
+      ReadyValues[3].Caption := RDB[I].Caption;
+
+  S := '';
+  for I := 0 to GetArrayLength(CSvc) - 1 do
+    if CSvc[I].Checked then
+    begin
+      if S <> '' then
+        S := S + ', ';
+      S := S + CSvc[I].Caption;
+    end;
+  if S = '' then
+    S := CM('ReadyNone');
+  ReadyValues[4].Caption := S;
+
+  if NodeBox.Checked then S := CM('ReadyNodeOn') else S := CM('ReadyNodeOff');
+  if (DumpTool <> '') and DumpBox.Checked then
+    S := S + NL + DumpBox.Caption;
+  if McpBox.Checked then
+    S := S + NL + CM('ReadyMCP');
+  ReadyValues[5].Caption := S;
+  ReadyValues[6].Caption := CM('ReadyWindows');
+  if LerdInstalled then
+    for I := 2 to 5 do
+      ReadyValues[I].Caption := CM('ReadyKept');
+
+  T := ReadyKeys[0].Top;
+  for I := 0 to GetArrayLength(ReadyKeys) - 1 do
   begin
-    if DNSLocalhost.Checked then
-      Result := Result + Space + '- ' + CustomMessage('ReadyDNSLocalhost') + NewLine
-    else
-      Result := Result + Space + '- ' + CustomMessage('ReadyDNSManaged') + NewLine;
-    if not ManageNode.Checked then
-      Result := Result + Space + '- ' + CustomMessage('ReadyNodeOff') + NewLine;
+    ReadyValues[I].AdjustHeight;
+    ReadyKeys[I].Top := T;
+    ReadyValues[I].Top := T;
+    T := T + ReadyValues[I].Height + ScaleY(9);
   end;
-  Result := Result + Space + '- ' + CustomMessage('ReadyIntegration') + NewLine;
-  Result := Result + Space + '- ' + CustomMessage('ReadyApp');
+end;
+
+{ ShowStep numbers the page among the questions this machine gets. }
+procedure ShowStep(PageID: Integer);
+var
+  I, N, All: Integer;
+begin
+  for I := 0 to GetArrayLength(Asked) - 1 do
+    if not ShouldSkipPage(Asked[I].ID) then
+      All := All + 1;
+  for I := 0 to GetArrayLength(Asked) - 1 do
+  begin
+    if not ShouldSkipPage(Asked[I].ID) then
+      N := N + 1;
+    if (Asked[I].ID = PageID) and (All > 1) then
+      StepLabels[I].Caption := FmtMessage(CM('StepOf'), [IntToStr(N), IntToStr(All)]);
+  end;
 end;
 
 { PrepareToInstall enables the WSL features. They only take effect after a
   restart, so Setup registers itself to resume at the next login and stops
   here, which makes Inno offer the restart. }
+{ Remember notes what Setup changed in Windows, for the uninstall to offer or take
+  back. What an earlier run noted stays: by now it finds its own work there. }
+procedure Remember(const Name, Value: String);
+var
+  Old: String;
+begin
+  if not RegQueryStringValue(HKCU, LerdKey, Name, Old) then
+    RegWriteStringValue(HKCU, LerdKey, Name, Value);
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   Lines: TArrayOfString;
@@ -882,9 +1760,14 @@ begin
   Result := '';
   if FeaturesOn then
     Exit;
-  WizardForm.PreparingLabel.Caption := CustomMessage('StepFeatures');
+  PreparingTitle.Caption := CustomMessage('StepFeatures');
+  if PowerShell('Get-WindowsOptionalFeature -Online | Where-Object { $_.State -ne ''Enabled'' -and ' +
+    '$_.FeatureName -in ''Microsoft-Windows-Subsystem-Linux'', ''VirtualMachinePlatform'' } | ForEach-Object { $_.FeatureName }', Lines)
+    and (GetArrayLength(Lines) > 0) then
+    Remember('Features', StringJoin(',', Lines));
   if not PowerShell('Enable-WindowsOptionalFeature -Online -NoRestart -All -FeatureName Microsoft-Windows-Subsystem-Linux, VirtualMachinePlatform | Out-Null', Lines) then
   begin
+    PreparingTitle.Caption := CustomMessage('FeaturesFailed');
     Result := FmtMessage(CustomMessage('ErrExit'), [CustomMessage('StepFeatures'), '1']);
     Exit;
   end;
@@ -896,7 +1779,8 @@ begin
   RegWriteStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\RunOnce', 'lerd-setup',
     '"' + Resume + '" /resume');
   NeedsRestart := True;
-  Result := CustomMessage('ReadyRestart');
+  PreparingTitle.Caption := CustomMessage('RestartTitle');
+  Result := CustomMessage('RestartText');
 end;
 
 { ---- install steps ------------------------------------------------------- }
@@ -904,8 +1788,8 @@ end;
 function DownloadProgress(const Url, FileName: String; const Progress, ProgressMax: Int64): Boolean;
 begin
   if ProgressMax > 0 then
-    WizardForm.FilenameLabel.Caption := FmtMessage(CustomMessage('StepDownload'), [DownloadName,
-      IntToStr(Progress div 1048576), IntToStr(ProgressMax div 1048576)]);
+    ShowLine(FmtMessage(CustomMessage('StepDownload'), [DownloadName,
+      IntToStr(Progress div 1048576), IntToStr(ProgressMax div 1048576)]));
   Result := True;
 end;
 
@@ -916,6 +1800,7 @@ var
   Lines: TArrayOfString;
   Arch, Msi: String;
   Code, I: Integer;
+  Had: Boolean;
 begin
   Result := WSLReady;
   if Result then
@@ -942,7 +1827,8 @@ begin
     Exit;
   end;
   Msi := ExpandConstant('{tmp}\lerd-wsl.msi');
-  WizardForm.FilenameLabel.Caption := '';
+  Had := WSLInstalled;
+  ShowLine('');
   Log('Running msiexec on ' + Msi);
   AddDetail('Installing the WSL package (msiexec)');
   if not Exec(ExpandConstant('{sys}\msiexec.exe'), '/i ' + Quote(Msi) + ' /qn /norestart', '', SW_HIDE, ewWaitUntilTerminated, Code)
@@ -951,6 +1837,8 @@ begin
     Failed := FmtMessage(CustomMessage('ErrExit'), [CustomMessage('StepWSL'), IntToStr(Code)]);
     Exit;
   end;
+  if not Had then
+    Remember('WSL', '1');
   { msiexec returns before Windows Installer finishes registering WSL, and the
     stub asked in that window offers to install WSL all over again. }
   for I := 1 to 60 do
@@ -1007,7 +1895,7 @@ begin
       Exit;
     end;
     WSLEnv := GetEnv('WSLENV');
-    SetEnvironmentVariable('LERD_SETUP_PW', UserPage.Values[1]);
+    SetEnvironmentVariable('LERD_SETUP_PW', Pass.Text);
     if WSLEnv = '' then
       SetEnvironmentVariable('WSLENV', 'LERD_SETUP_PW')
     else
@@ -1031,12 +1919,123 @@ end;
 { InstallPackages installs the packages lerd's installer checks for, and turns
   on linger, because with no terminal its offer to do both reads as "no" and it
   stops without Podman. Keep the list in step with install.sh and the WSL guide. }
+{ InstallPackages also adds what was missing to the list lerd keeps of the packages
+  it installed, which both uninstalls offer to take back. curl, git and unzip are
+  left out: by then the user may count on them. }
 function InstallPackages: Boolean;
 begin
   Result := Run(CustomMessage('StepPackages'), WSLExe, AsRoot(
     'export DEBIAN_FRONTEND=noninteractive' + #10 +
+    'new=$(for p in podman uidmap fuse-overlayfs slirp4netns libnss3-tools; do dpkg-query -W -f ''${Status}'' $p 2>/dev/null | grep -q ''ok installed'' || echo $p; done)' + #10 +
     '{ ! command -v apt-get >/dev/null || { apt-get update -q && apt-get install -y -q podman uidmap fuse-overlayfs slirp4netns curl git unzip libnss3-tools; }; } && ' +
+    '{ [ -z "$new" ] || ! command -v apt-get >/dev/null || for p in $new; do echo $p; done | su ' + LinuxUser + ' -c ''mkdir -p ~/.local/share/lerd && cat >> ~/.local/share/lerd/installed-packages''; } && ' +
     'loginctl enable-linger ' + LinuxUser));
+end;
+
+{ ---- .wslconfig }
+
+function WSLConfigFile: String;
+begin
+  Result := GetEnv('USERPROFILE') + '\.wslconfig';
+end;
+
+function ReadWSLConfig: TArrayOfString;
+begin
+  if not LoadStringsFromFile(WSLConfigFile, Result) then
+    SetArrayLength(Result, 0);
+end;
+
+function Holds(const Lines: TArrayOfString; const S: String): Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 0 to GetArrayLength(Lines) - 1 do
+    if Trim(Lines[I]) = Trim(S) then
+      Result := True;
+end;
+
+function KeyOf(const L: String): String;
+begin
+  Result := '';
+  if Pos('=', L) > 0 then
+    Result := Trim(Copy(L, 1, Pos('=', L) - 1));
+end;
+
+{ NoteWSLConfig records the lines lerd added to .wslconfig since Before, each with
+  the line it replaced after a tab. }
+procedure NoteWSLConfig(const Before: TArrayOfString);
+var
+  Now: TArrayOfString;
+  Noted, Old: String;
+  I, J: Integer;
+begin
+  Now := ReadWSLConfig;
+  if not RegQueryStringValue(HKCU, LerdKey, 'WSLConfig', Noted) then
+    Noted := '';
+  for I := 0 to GetArrayLength(Now) - 1 do
+    if (Trim(Now[I]) <> '') and not Holds(Before, Now[I]) then
+    begin
+      Old := '';
+      for J := 0 to GetArrayLength(Before) - 1 do
+        if (KeyOf(Before[J]) <> '') and (KeyOf(Before[J]) = KeyOf(Now[I])) then
+          Old := Trim(Before[J]);
+      Noted := Noted + Trim(Now[I]) + #9 + Old + #10;
+    end;
+  if Noted <> '' then
+    RegWriteStringValue(HKCU, LerdKey, 'WSLConfig', Noted);
+end;
+
+{ RestoreWSLConfig takes those lines back, a section only when nothing else is in
+  it, and the file when nothing is left. A line the user changed since stays. }
+procedure RestoreWSLConfig;
+var
+  Lines, Kept, Rows, Parts: TArrayOfString;
+  Noted, L: String;
+  I, J, N, K: Integer;
+  Ours: Boolean;
+begin
+  if not RegQueryStringValue(HKCU, LerdKey, 'WSLConfig', Noted) then
+    Exit;
+  Lines := ReadWSLConfig;
+  Rows := StringSplit(Noted, [#10], stExcludeEmpty);
+  for K := 1 to 2 do
+  begin
+    N := 0;
+    SetArrayLength(Kept, GetArrayLength(Lines));
+    for I := 0 to GetArrayLength(Lines) - 1 do
+    begin
+      L := Lines[I];
+      Ours := False;
+      for J := 0 to GetArrayLength(Rows) - 1 do
+      begin
+        Parts := StringSplit(Rows[J], [#9], stAll);
+        if Trim(L) <> Parts[0] then
+          Continue;
+        if Copy(Parts[0], 1, 1) <> '[' then
+        begin
+          Ours := (GetArrayLength(Parts) < 2) or (Parts[1] = '');
+          if not Ours then
+            L := Parts[1];
+        end
+        { Once the keys are gone: a header with another one, or the end, after it. }
+        else if K = 2 then
+          Ours := (I = GetArrayLength(Lines) - 1) or (Trim(Lines[I + 1]) = '') or (Copy(Trim(Lines[I + 1]), 1, 1) = '[');
+        Break;
+      end;
+      if not Ours then
+      begin
+        Kept[N] := L;
+        N := N + 1;
+      end;
+    end;
+    SetArrayLength(Kept, N);
+    Lines := Kept;
+  end;
+  if Trim(StringJoin('', Lines)) = '' then
+    DeleteFile(WSLConfigFile)
+  else
+    SaveStringsToFile(WSLConfigFile, Lines, False);
 end;
 
 function GrantSudo: Boolean;
@@ -1056,19 +2055,35 @@ begin
   CaptureLines(WSLExe, AsRoot('rm -f ' + SudoersDropIn), Lines);
 end;
 
-{ ApplyOptions turns the Options page into lerd commands. The installers took
-  the defaults (.test with HTTPS, lerd-managed Node), so only a change from them
-  runs anything. It comes before wsl:setup, which reads the DNS mode to decide
-  whether Windows needs the .test rule. }
-function ApplyOptions: Boolean;
+{ AnswersFile writes the pages' answers down for `lerd install --answers`, '' when
+  lerd is there already and keeps its own. }
+function AnswersFile: String;
+var
+  S, Picked: String;
+  I: Integer;
 begin
-  Result := True;
+  Result := '';
   if LerdInstalled then
     Exit;
-  if DNSLocalhost.Checked then
-    Result := Run(CustomMessage('StepOptions'), WSLExe, AsUser('~/.local/bin/lerd dns:disable'));
-  if Result and not ManageNode.Checked then
-    Result := Run(CustomMessage('StepOptions'), WSLExe, AsUser('~/.local/bin/lerd node:unmanage'));
+  if RSite[0].Checked then S := 'sites: test' else S := 'sites: localhost';
+  if HighPorts then
+    S := S + #10 + 'http_port: ' + HighHTTP + #10 + 'https_port: ' + HighHTTPS;
+  S := S + #10 + 'database: ' + DatabaseName;
+  for I := 0 to GetArrayLength(CSvc) - 1 do
+    if CSvc[I].Checked then
+    begin
+      if Picked <> '' then
+        Picked := Picked + ', ';
+      Picked := Picked + SvcNames[I];
+    end;
+  S := S + #10 + 'services: [' + Picked + ']';
+  S := S + #10 + 'node: ' + YesNo(NodeBox.Checked) + #10 + 'mcp: ' + YesNo(McpBox.Checked);
+  if DumpTool <> '' then
+    S := S + #10 + 'client_tools: ' + YesNo(DumpBox.Checked);
+  Log('Answers:' + #10 + S);
+  Result := ExpandConstant('{tmp}\lerd-answers.yaml');
+  if not SaveStringToFile(Result, AnsiString(S + #10), False) then
+    RaiseException('Could not write ' + Result);
 end;
 
 { TrustCA imports lerd's root CA into the Windows user's Root store, which makes
@@ -1084,7 +2099,7 @@ var
   Code: Integer;
 begin
   Result := True;
-  if not LerdInstalled and DNSLocalhost.Checked then
+  if not LerdInstalled and RSite[1].Checked then
     Exit;
   Crt := ExpandConstant('{tmp}\lerd-rootCA.crt');
   { No CA means .localhost mode, which has no certificates to trust. mkcert's
@@ -1101,12 +2116,13 @@ begin
     Exit;
   SetStatus(CustomMessage('StepCA'));
   if not WizardSilent then
-    MsgBox(CustomMessage('CAPrompt'), mbInformation, MB_OK);
+    AskForCA;
   if not Exec(ExpandConstant('{sys}\certutil.exe'), '-addstore -user -f Root ' + Quote(Crt), '', SW_HIDE, ewWaitUntilTerminated, Code)
     or (Code <> 0) then
   begin
     Log(Format('certutil exited with %d', [Code]));
     AddDetail(CustomMessage('CADeclined'));
+    Warnings := Warnings + NL + CustomMessage('WarningMark') + ' ' + CustomMessage('CADeclined');
   end;
 end;
 
@@ -1116,13 +2132,16 @@ end;
   it is released. }
 function InstallLerd: Boolean;
 var
-  Local, Script: String;
+  Local, Script, Answers: String;
 begin
+  Answers := AnswersFile;
+  if Answers <> '' then
+    Answers := ' --answers "$(wslpath ''' + Answers + ''')"';
   Local := ExpandConstant('{param:local|}');
   if Local = '' then
     Local := GetEnv('LERD_SETUP_LOCAL');
   if Local <> '' then
-    Script := 'cd "$(wslpath ''' + Local + ''')" && bash install.sh --local ./lerd'
+    Script := 'cd "$(wslpath ''' + Local + ''')" && bash install.sh --local ./lerd' + Answers
   else
     { Windows support arrives in 1.38, so until it is stable the beta line is
       installed, with install.sh from that release: lerd.sh serves the stable
@@ -1130,10 +2149,12 @@ begin
     Script := 'v=$(curl -fsSLo /dev/null -w ''%{url_effective}'' https://github.com/lerd-env/lerd/releases/latest); ' +
       'v=${v##*/}; flag=; printf ''%s\n'' 1.38.0 ${v#v} | sort -VC || { flag=--beta; ' +
       'v=$(curl -fsSL https://github.com/lerd-env/lerd/releases.atom | grep -oE ''releases/tag/v[^"<[:space:]]+'' | head -1); v=${v#releases/tag/}; }; ' +
-      'curl -fsSL https://raw.githubusercontent.com/lerd-env/lerd/$v/install.sh | bash -s -- $flag';
-  Result := Run(FmtMessage(CustomMessage('StepLerd'), [Distro]), WSLExe, AsUser(Script))
-    and ApplyOptions
-    and TrustCA
+      'curl -fsSL https://raw.githubusercontent.com/lerd-env/lerd/$v/install.sh | bash -s -- $flag' + Answers;
+  Result := Run(FmtMessage(CustomMessage('StepLerd'), [Distro]), WSLExe, AsUser(Script));
+  if not Result then
+    Exit;
+  SetPhase(5);
+  Result := TrustCA
     and Run(CustomMessage('StepIntegration'), WSLExe, AsUser('LERD_WSL_RESTART_HANDLED=1 ~/.local/bin/lerd wsl:setup'))
     { The desktop app only receives lerd's notifications from the native sink;
       the browser sink, lerd's default, sends them to dashboard pages. }
@@ -1293,7 +2314,7 @@ begin
       Failed := GetExceptionMessage;
       Exit;
     end;
-    WizardForm.FilenameLabel.Caption := '';
+    ShowLine('');
     Zip := ExpandConstant('{tmp}\lerd-desktop.zip');
     { The release lists every asset's sha256; a zip that does not match it is
       not unpacked, whatever the reason. }
@@ -1361,42 +2382,36 @@ begin
     Log('Could not start the desktop app: ' + SysErrorMessage(Code));
 end;
 
-procedure SetProgress(Step: Integer);
-begin
-  WizardForm.ProgressGauge.Position := Step;
-end;
-
 procedure InstallLerdStack;
 var
   Started: Boolean;
+  Config: TArrayOfString;
 begin
-  WizardForm.ProgressGauge.Min := 0;
-  WizardForm.ProgressGauge.Max := 7;
-  SetProgress(0);
+  SetPhase(0);
   if not EnsureWSL then Exit;
   PickDistro;
-  SetProgress(1);
-  if not EnsureDistro then Exit;
-  SetProgress(2);
-  if not EnsureUser then Exit;
-  SetProgress(3);
+  SetPhase(1);
+  if not EnsureDistro or not EnsureUser then Exit;
+  SetPhase(2);
   if not InstallPackages then Exit;
-  SetProgress(4);
+  SetPhase(3);
   { Before lerd's wsl:setup, which leaves starting lerd's agent to the app
     when it finds it registered, rather than to a Run entry of its own. }
   if not InstallDesktopApp then Exit;
-  SetProgress(5);
+  SetPhase(4);
   if not GrantSudo then Exit;
+  Config := ReadWSLConfig;
   try
     if not InstallLerd then Exit;
   finally
     RemoveSudoers;
+    NoteWSLConfig(Config);
   end;
-  SetProgress(6);
+  SetPhase(6);
   { StartLerd stops the app, so it comes back even when lerd does not. }
   Started := StartLerd;
   StartDesktopApp;
-  if Started then SetProgress(7);
+  if Started then SetPhase(7);
 end;
 
 { UpdateDesktopApp is /apponly's whole job: the app, only where it is already
@@ -1409,7 +2424,9 @@ begin
     Failed := CustomMessage('ErrNoInstalledApp');
     Exit;
   end;
-  InstallDesktopApp;
+  SetPhase(0);
+  if InstallDesktopApp then
+    SetPhase(1);
   if FileExists(DesktopExe) then
     StartDesktopApp;
 end;
@@ -1436,52 +2453,207 @@ begin
   Result := Failed = '';
 end;
 
-procedure CurPageChanged(CurPageID: Integer);
+procedure ShowFinish;
+var
+  Finished: TNewStaticText;
 begin
-  if CurPageID <> wpFinished then
-    Exit;
+  Finished := WizardForm.FinishedLabel;
+  Finished.StyleElements := Finished.StyleElements - [seFont];
+  Finished.Font.Color := Bright;
   if Failed <> '' then
   begin
-    WizardForm.FinishedHeadingLabel.Caption := CustomMessage('FailedHeading');
-    WizardForm.FinishedLabel.Caption := FmtMessage(CustomMessage('FailedText'), [Failed, ExpandConstant('{log}')]);
+    FinishTitle.Caption := CM('FailedHeading');
+    Finished.Caption := FmtMessage(CM('FailedText'), [Failed, ExpandConstant('{log}')]);
   end
   else
-    WizardForm.FinishedLabel.Caption := FmtMessage(CustomMessage('DoneText'), [Distro, LinuxUser]);
-  { Setup laid the page out for its own, shorter text, so grow the label to fit
-    ours and move the checkboxes below it instead of over its last lines. }
-  WizardForm.FinishedLabel.AdjustHeight;
-  WizardForm.RunList.Top := WizardForm.FinishedLabel.Top + WizardForm.FinishedLabel.Height + ScaleY(12);
-  WizardForm.RunList.Height := WizardForm.FinishedPage.ClientHeight - WizardForm.RunList.Top;
+    Finished.Caption := FmtMessage(CM('DoneText'), [Distro, LinuxUser]);
+  if Warnings <> '' then
+    Finished.Caption := Finished.Caption + NL + Warnings;
+  { Setup laid the page out for its own, shorter text. }
+  Finished.SetBounds(0, FinishTitle.Top + ScaleY(38), WizardForm.OuterNotebook.Width, ScaleY(15));
+  Finished.AdjustHeight;
+  WizardForm.RunList.Left := 0;
+  WizardForm.RunList.Width := WizardForm.OuterNotebook.Width;
+  WizardForm.RunList.Top := Finished.Top + Finished.Height + ScaleY(12);
+  WizardForm.RunList.Height := WizardForm.OuterNotebook.Height - WizardForm.RunList.Top;
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  ShowStep(CurPageID);
+  if CurPageID = PortsPage.ID then
+    FillPorts
+  else if CurPageID = ToolsPage.ID then
+    FillTools
+  else if CurPageID = ReadyPage.ID then
+    FillReady
+  else if CurPageID = wpFinished then
+    ShowFinish;
+
+  { With no Ready page of its own Inno calls every button Next. }
+  if (CurPageID = ReadyPage.ID) or (CurPageID = wpReady) then
+    WizardForm.NextButton.Caption := SetupMessage(msgButtonInstall)
+  else if (CurPageID = ChecksPage.ID) and not FeaturesOn then
+    WizardForm.NextButton.Caption := CM('TurnOnWSL')
+  else if CurPageID = wpFinished then
+    WizardForm.NextButton.Caption := SetupMessage(msgButtonFinish)
+  else
+    WizardForm.NextButton.Caption := SetupMessage(msgButtonNext);
+
+  { The whole logo greets, and from there on it lights up with the progress. }
+  if CurPageID = WelcomePage.ID then
+    Dim.Visible := False
+  else if (CurPageID <> wpInstalling) and (CurPageID <> wpFinished) then
+    Dim.Visible := True;
 end;
 
 { ---- uninstall ----------------------------------------------------------- }
 
-function InitializeUninstall: Boolean;
+{ Someone who starts the uninstaller gets pages of its own. Inno shows its own
+  questions before any of ours unless it runs silently, so the uninstaller starts
+  itself again that way, with /pages. A silent one from outside asks nothing and
+  keeps the distro and the data. }
+
+const
+  UnUbuntu = 0;
+  UnMore = 1;
+  UnReady = 2;
+  UnProgress = 3;
+  UnFinish = 4;
+
+var
+  UnPages: array of TPanel;
+  UnSteps: TTexts;
+  UnShown: Integer;
+  UnBack, UnNext, UnCancel: TNewButton;
+  Paged, Working, Confirmed, NeedsRestart: Boolean;
+  HasDistro, OnlyDistro, OurWSL: Boolean;
+  Packages: TArrayOfString;
+  RFate: TRadios;
+  PackagesBox, WSLBox: TNewCheckBox;
+  PackagesHelp, WSLHelp: TNewStaticText;
+  GoesText, StaysText, NoUndo, UnFinishText: TNewStaticText;
+  NotRemoved, KeptPackages: String;
+
+function GetCurrentProcessId: DWORD;
+  external 'GetCurrentProcessId@kernel32.dll stdcall';
+
+function PagesAsked: Boolean;
+var
+  I: Integer;
 begin
-  Result := True;
-  SetEnvironmentVariable('WSL_UTF8', '1');
-  PickDistro;
-  if UninstallSilent or not DistroInstalled then
-    Exit;
-  case TaskDialogMsgBox(FmtMessage(CustomMessage('UninstallQuestion'), [Distro]),
-    FmtMessage(CustomMessage('UninstallQuestionText'), [Distro]), mbConfirmation, MB_YESNOCANCEL, [
-    CustomMessage('UninstallKeepDistro'), CustomMessage('UninstallDeleteDistro')], 0) of
-    IDYES: DeleteDistro := False;
-    IDNO:
-      begin
-        DeleteDistro := MsgBox(FmtMessage(CustomMessage('UninstallConfirmDelete'), [Distro]),
-          mbCriticalError, MB_YESNO or MB_DEFBUTTON2) = IDYES;
-        Result := DeleteDistro;
-      end;
-  else
-    Result := False;
-  end;
+  Result := False;
+  for I := 1 to ParamCount do
+    if CompareText(ParamStr(I), '/pages') = 0 then
+      Result := True;
 end;
 
-{ RemoveWindowsSide undoes what `lerd wsl:setup` put on Windows. lerd uninstall
-  does the same from inside the distro; this covers a distro that is gone. It
-  also stops the desktop app, so its folder can go, and takes back what
-  RegisterDesktopApp wrote. }
+{ StartPages runs the uninstaller again once this one has let go of its files. }
+procedure StartPages;
+var
+  Code: Integer;
+begin
+  Exec(PowerShellExe, PSParams(Format('Wait-Process -Id %d -ErrorAction SilentlyContinue; ', [GetCurrentProcessId]) +
+    'Start-Process -FilePath ''' + ExpandConstant('{uninstallexe}') + ''' -ArgumentList ''/VERYSILENT /NORESTART /pages'''),
+    '', SW_HIDE, ewNoWait, Code);
+end;
+
+function DeletesDistro: Boolean;
+begin
+  Result := HasDistro and Paged and RFate[2].Checked;
+end;
+
+function DeletesData: Boolean;
+begin
+  Result := HasDistro and Paged and RFate[1].Checked;
+end;
+
+{ WSL goes only when Setup brought it and no other distro is left that needs it. }
+function MayRemoveWSL: Boolean;
+begin
+  Result := OurWSL and ((HasDistro and OnlyDistro and RFate[2].Checked) or (not HasDistro and OnlyDistro));
+end;
+
+function MayRemovePackages: Boolean;
+begin
+  Result := HasDistro and not RFate[2].Checked and (GetArrayLength(Packages) > 0);
+end;
+
+function RemovesPackages: Boolean;
+begin
+  Result := Paged and MayRemovePackages and PackagesBox.Checked;
+end;
+
+function RemovesWSL: Boolean;
+begin
+  Result := Paged and MayRemoveWSL and WSLBox.Checked;
+end;
+
+{ ReadUninstallFacts looks up what the pages depend on. Podman stays off the list
+  while it has containers that are not lerd's. }
+procedure ReadUninstallFacts;
+var
+  Lines: TArrayOfString;
+  S: String;
+begin
+  HasDistro := DistroInstalled;
+  OnlyDistro := FileExists(RealWSLExe);
+  if CaptureLines(WSLExe, '-l -q', Lines) = 0 then
+    OnlyDistro := (GetArrayLength(Lines) = 0) or (HasDistro and (GetArrayLength(Lines) = 1));
+  OurWSL := RegQueryStringValue(HKCU, LerdKey, 'WSL', S) or RegQueryStringValue(HKCU, LerdKey, 'Features', S);
+  if not HasDistro then
+    Exit;
+  LinuxUser := ExistingUser;
+  if (LinuxUser <> '') and (CaptureLines(WSLExe, AsUser(
+    'f=~/.local/share/lerd/installed-packages; [ -s $f ] || exit 0' + #10 +
+    'podman ps -a --format "{{.Names}}" | grep -qv ^lerd- && own=podman' + #10 +
+    'for p in $(sort -u $f); do [ $p = "$own" ] || echo $p; done'), Lines) = 0) then
+    Packages := Lines;
+end;
+
+procedure AddTo(var List: String; const S: String);
+begin
+  if List <> '' then
+    List := List + NL;
+  List := List + S;
+end;
+
+function WhatGoes: String;
+var
+  S: String;
+begin
+  AddTo(Result, CM('UnGoLerd'));
+  AddTo(Result, CM('UnGoWindows'));
+  if RegQueryStringValue(HKCU, LerdKey, 'CAThumbprint', S) then
+    AddTo(Result, CM('UnGoCA'));
+  if RegQueryStringValue(HKCU, LerdKey, 'WSLConfig', S) then
+    AddTo(Result, CM('UnGoConfig'));
+  if DeletesDistro then
+    AddTo(Result, FmtMessage(CM('UnGoUbuntu'), [Distro]));
+  if DeletesData then
+    AddTo(Result, CM('UnGoData'));
+  if RemovesPackages then
+    AddTo(Result, FmtMessage(CM('UnGoPackages'), [StringJoin(', ', Packages)]));
+  if RemovesWSL then
+    AddTo(Result, CM('UnGoWSL'));
+end;
+
+function WhatStays: String;
+begin
+  if HasDistro and not DeletesDistro then
+    AddTo(Result, FmtMessage(CM('UnStayUbuntu'), [Distro]));
+  if HasDistro and RFate[0].Checked then
+    AddTo(Result, CM('UnStayData'));
+  if MayRemovePackages and not RemovesPackages then
+    AddTo(Result, FmtMessage(CM('UnStayPackages'), [StringJoin(', ', Packages)]));
+  if KeptPackages <> '' then
+    AddTo(Result, FmtMessage(CM('UnKeptPackages'), [KeptPackages]));
+  if FileExists(RealWSLExe) and not RemovesWSL then
+    AddTo(Result, CM('UnStayWSL'));
+end;
+
+{ ---- the work }
+
 { UntrustCA removes the root CA TrustCA added. Windows asks before a root
   certificate leaves the store, as it asked when it came in, so a silent
   uninstall, with nobody to answer, leaves it trusted and says so in the log. }
@@ -1492,21 +2664,43 @@ var
 begin
   if not RegQueryStringValue(HKCU, LerdKey, 'CAThumbprint', Thumb) or (Thumb = '') then
     Exit;
-  if UninstallSilent then
+  if not Paged then
   begin
     Log('Left Lerd''s CA ' + Thumb + ' trusted: removing it needs Windows'' confirmation');
     Exit;
   end;
-  UninstallProgressForm.StatusLabel.Caption := CustomMessage('UninstallCA');
+  SetStatus(CustomMessage('UnStepCA'));
   Exec(ExpandConstant('{sys}\certutil.exe'), '-delstore -user Root ' + Thumb, '', SW_HIDE, ewWaitUntilTerminated, Code);
   Log(Format('certutil -delstore exited with %d', [Code]));
+  if RegKeyExists(HKCU, 'Software\Microsoft\SystemCertificates\Root\Certificates\' + Thumb) then
+    AddTo(NotRemoved, CM('CANotRemoved'));
 end;
 
+{ UnpinDeadFolders clears Explorer's pins to a Lerd folder that is gone, which
+  removing a distro by hand leaves behind. lerd's own uninstall only knows the
+  pins of the distro it runs in. }
+procedure UnpinDeadFolders;
+var
+  Lines: TArrayOfString;
+begin
+  PowerShell(
+    '$have = @(& ''' + WSLExe + ''' -l -q | ForEach-Object { $_.Trim() }); ' +
+    '(New-Object -ComObject Shell.Application).Namespace(''shell:::{679f85cb-0220-4080-b29b-5540cc05aab6}'').Items() | ' +
+    'Where-Object { $_.Path -match ''^\\\\wsl(\.localhost|\$)\\([^\\]+)\\.*\\Lerd$'' -and ' +
+    '($have -notcontains $Matches[2] -or -not (Test-Path -LiteralPath $_.Path)) } | ' +
+    'ForEach-Object { $_.Path; $_.InvokeVerb(''unpinfromhome'') }',
+    Lines);
+end;
+
+{ RemoveWindowsSide undoes what `lerd wsl:setup` put on Windows. lerd uninstall
+  does the same from inside the distro; this covers a distro that is gone. It
+  also stops the desktop app, so its folder can go, and takes back what
+  RegisterDesktopApp wrote. }
 procedure RemoveWindowsSide;
 var
   Lines: TArrayOfString;
 begin
-  UninstallProgressForm.StatusLabel.Caption := CustomMessage('UninstallWindows');
+  SetStatus(CustomMessage('UninstallWindows'));
   StopDesktopApp;
   RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\lerd');
   RegDeleteValue(HKCU, RunKey, 'lerd-desktop');
@@ -1526,33 +2720,354 @@ begin
     Lines);
 end;
 
-procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+{ RemoveLerd runs lerd's own uninstall, also before the distro is deleted: only it
+  knows the Explorer pin and the AI tools it set up in Windows. }
+procedure RemoveLerd;
 var
+  How: String;
+begin
+  if LinuxUser = '' then
+    Exit;
+  if DeletesData then How := '--force' else How := '--keep-data';
+  GrantSudo;
+  if not Run(FmtMessage(CustomMessage('UninstallLerd'), [Distro]), WSLExe,
+    AsUser('[ ! -x ~/.local/bin/lerd ] || ~/.local/bin/lerd uninstall ' + How)) and not DeletesDistro then
+    AddTo(NotRemoved, FmtMessage(CM('UnFailedLerd'), [Distro]));
+  RemoveSudoers;
+end;
+
+{ dpkg refuses to remove what another package needs, where apt-get would take that
+  one along. }
+procedure RemovePackages;
+var
+  I: Integer;
+begin
+  for I := 0 to GetArrayLength(Packages) - 1 do
+    if not Run(CustomMessage('UnStepPackages'), WSLExe, AsRoot('dpkg --remove ' + Packages[I])) then
+    begin
+      if KeptPackages <> '' then
+        KeptPackages := KeptPackages + ', ';
+      KeptPackages := KeptPackages + Packages[I];
+    end;
+  Run(CustomMessage('UnStepPackages'), WSLExe, AsUser('rm -f ~/.local/share/lerd/installed-packages'));
+end;
+
+procedure RemoveWSL;
+var
+  Lines: TArrayOfString;
+  Features: String;
   Code: Integer;
 begin
-  if CurUninstallStep <> usUninstall then
-    Exit;
-  if DistroInstalled then
+  SetStatus(CustomMessage('UnStepWSL'));
+  if RegValueExists(HKCU, LerdKey, 'WSL') and
+    PowerShell('Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* | ' +
+      'Where-Object { $_.DisplayName -eq ''Windows Subsystem for Linux'' } | ForEach-Object { $_.PSChildName }', Lines) and
+    (GetArrayLength(Lines) > 0) then
+    if not Exec(ExpandConstant('{sys}\msiexec.exe'), '/x ' + Lines[0] + ' /qn /norestart', '', SW_HIDE, ewWaitUntilTerminated, Code)
+      or ((Code <> 0) and (Code <> 3010)) then
+      AddTo(NotRemoved, CM('UnStayWSL'));
+  if RegQueryStringValue(HKCU, LerdKey, 'Features', Features) then
   begin
-    if DeleteDistro then
-    begin
-      UninstallProgressForm.StatusLabel.Caption := FmtMessage(CustomMessage('UninstallDistro'), [Distro]);
-      Exec(WSLExe, '--unregister ' + Distro, '', SW_HIDE, ewWaitUntilTerminated, Code);
-    end
+    if PowerShell('Disable-WindowsOptionalFeature -Online -NoRestart -FeatureName ' + Features + ' | Out-Null', Lines) then
+      NeedsRestart := True
     else
-    begin
-      LinuxUser := ExistingUser;
-      if LinuxUser <> '' then
-      begin
-        UninstallProgressForm.StatusLabel.Caption := FmtMessage(CustomMessage('UninstallLerd'), [Distro]);
-        GrantSudo;
-        Run('lerd uninstall', WSLExe, AsUser('[ -x ~/.local/bin/lerd ] && ~/.local/bin/lerd uninstall --keep-data || true'));
-        RemoveSudoers;
-      end;
-    end;
+      AddTo(NotRemoved, Features);
   end;
+end;
+
+procedure RemoveEverything;
+begin
+  SetPhase(0);
+  if HasDistro then
+    RemoveLerd;
+  SetPhase(1);
+  if DeletesDistro then
+  begin
+    if not Run(FmtMessage(CustomMessage('UninstallDistro'), [Distro]), WSLExe, '--unregister ' + Distro) then
+      AddTo(NotRemoved, Distro);
+  end
+  else if RemovesPackages then
+    RemovePackages;
+  SetPhase(2);
   RemoveWindowsSide;
+  UnpinDeadFolders;
+  RestoreWSLConfig;
   UntrustCA;
+  SetPhase(3);
+  if RemovesWSL then
+    RemoveWSL;
   RegDeleteKeyIncludingSubkeys(HKCU, LerdKey);
   RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\RunOnce', 'lerd-setup');
+  SetPhase(4);
+end;
+
+{ ---- its window }
+
+procedure NewUninstallPage;
+var
+  N: Integer;
+begin
+  N := GetArrayLength(UnPages);
+  SetArrayLength(UnPages, N + 1);
+  UnPages[N] := TPanel.Create(Host);
+  UnPages[N].Parent := Host;
+  UnPages[N].BevelOuter := bvNone;
+  UnPages[N].StyleElements := UnPages[N].StyleElements - [seClient];
+  UnPages[N].Color := Back;
+  UnPages[N].SetBounds(ScaleX(302), 0, AreaWidth, AreaHeight);
+  UnPages[N].Visible := False;
+  Area := UnPages[N];
+end;
+
+function UninstallPageSkipped(N: Integer): Boolean;
+begin
+  Result := ((N = UnUbuntu) and not HasDistro) or ((N = UnMore) and not MayRemovePackages and not MayRemoveWSL);
+end;
+
+procedure FillUninstallReady;
+begin
+  GoesText.Caption := WhatGoes;
+  GoesText.AdjustHeight;
+  UnSteps[3].Top := GoesText.Top + GoesText.Height + ScaleY(14);
+  StaysText.Caption := WhatStays;
+  StaysText.AdjustHeight;
+  StaysText.Top := UnSteps[3].Top + ScaleY(18);
+  UnSteps[3].Visible := StaysText.Caption <> '';
+  NoUndo.Visible := DeletesDistro;
+  NoUndo.Top := StaysText.Top + StaysText.Height + ScaleY(14);
+  if StaysText.Caption = '' then
+    NoUndo.Top := UnSteps[3].Top;
+end;
+
+procedure ShowUninstallPage(N: Integer);
+var
+  I, Step, All: Integer;
+begin
+  UnShown := N;
+  PackagesBox.Visible := MayRemovePackages;
+  PackagesHelp.Visible := PackagesBox.Visible;
+  WSLBox.Visible := MayRemoveWSL;
+  WSLHelp.Visible := WSLBox.Visible;
+  if N = UnReady then
+    FillUninstallReady;
+  for I := UnUbuntu to UnReady do
+    if not UninstallPageSkipped(I) then
+    begin
+      All := All + 1;
+      if I <= N then
+        Step := Step + 1;
+    end;
+  if N <= UnReady then
+    UnSteps[N].Caption := FmtMessage(CM('StepOf'), [IntToStr(Step), IntToStr(All)]);
+  for I := 0 to GetArrayLength(UnPages) - 1 do
+    UnPages[I].Visible := I = N;
+  UnBack.Visible := (N <= UnReady) and (Step > 1);
+  UnCancel.Visible := N <> UnFinish;
+  UnCancel.Enabled := N <= UnReady;
+  UnNext.Visible := N <> UnProgress;
+  if N = UnReady then
+    UnNext.Caption := CM('UnButton')
+  else if N = UnFinish then
+  begin
+    UnNext.Caption := CM('UnClose');
+    UnNext.Left := UnCancel.Left;
+  end
+  else
+    UnNext.Caption := SetupMessage(msgButtonNext);
+end;
+
+{ ShowUninstallPhases leaves out the phases with nothing to do. }
+procedure ShowUninstallPhases;
+var
+  I, Top: Integer;
+begin
+  Names[0].Visible := HasDistro;
+  Names[1].Visible := DeletesDistro or RemovesPackages;
+  Names[3].Visible := RemovesWSL;
+  Top := Names[0].Top;
+  for I := 0 to GetArrayLength(Names) - 1 do
+  begin
+    Marks[I].Visible := Names[I].Visible;
+    Names[I].Top := Top;
+    Marks[I].Top := Top;
+    if Names[I].Visible then
+      Top := Top + ScaleY(20);
+  end;
+end;
+
+procedure UninstallBackClick(Sender: TObject);
+var
+  N: Integer;
+begin
+  N := UnShown - 1;
+  while UninstallPageSkipped(N) do
+    N := N - 1;
+  ShowUninstallPage(N);
+end;
+
+procedure UninstallNextClick(Sender: TObject);
+var
+  N: Integer;
+begin
+  if UnShown = UnFinish then
+    Host.Close
+  else if UnShown < UnReady then
+  begin
+    N := UnShown + 1;
+    while UninstallPageSkipped(N) do
+      N := N + 1;
+    ShowUninstallPage(N);
+  end
+  else
+  begin
+    ShowUninstallPhases;
+    ShowUninstallPage(UnProgress);
+    Working := True;
+    try
+      RemoveEverything;
+    finally
+      Working := False;
+    end;
+    Confirmed := True;
+    Host.Close;
+  end;
+end;
+
+procedure UninstallCancelClick(Sender: TObject);
+begin
+  Host.Close;
+end;
+
+procedure UninstallCloseQuery(Sender: TObject; var CanClose: Boolean);
+begin
+  CanClose := not Working;
+end;
+
+function FooterButton(const S: String; L: Integer; Click: TNotifyEvent): TNewButton;
+begin
+  Result := TNewButton.Create(Host);
+  Result.Parent := Host;
+  Result.SetBounds(ScaleX(L), ScaleY(464), ScaleX(80), ScaleY(25));
+  Result.Caption := S;
+  Result.OnClick := Click;
+end;
+
+procedure CreateUninstallWindow;
+var
+  Phases: TArrayOfString;
+  Top: Integer;
+begin
+  { As wide and high as Setup, whose size WizardSizePercent sets. }
+  Host := CreateCustomForm(796, 499, True, True);
+  Host.Caption := 'Uninstall - Lerd';
+  Host.Position := poScreenCenter;
+  Host.OnCloseQuery := @UninstallCloseQuery;
+  SetLook;
+  AreaHeight := ScaleY(452);
+  AreaWidth := Host.ClientWidth - ScaleX(302 + 34);
+  DrawFrame(ScaleX(302), AreaHeight);
+  Dim.Visible := False;
+  SetArrayLength(UnSteps, 4);
+
+  NewUninstallPage;
+  UnSteps[UnUbuntu] := Heading(FmtMessage(CM('UnUbuntuTitle'), [Distro]), True);
+  Radio(RFate, FmtMessage(CM('UnKeep'), [Distro]), CM('UnKeepHelp'));
+  Radio(RFate, FmtMessage(CM('UnData'), [Distro]), CM('UnDataHelp'));
+  Radio(RFate, FmtMessage(CM('UnDelete'), [Distro]), CM('UnDeleteHelp'));
+  Centre(Area);
+
+  { Only one of the two shows, so they share a place. }
+  NewUninstallPage;
+  UnSteps[UnMore] := Heading(CM('UnMoreTitle'), True);
+  Top := Y;
+  PackagesBox := Check(CM('UnPackages'), True);
+  PackagesHelp := Help(PackagesBox, FmtMessage(CM('UnPackagesHelp'), [StringJoin(', ', Packages)]));
+  Y := Top;
+  WSLBox := Check(CM('UnWSL'), False);
+  WSLHelp := Help(WSLBox, CM('UnWSLHelp'));
+  Centre(Area);
+
+  NewUninstallPage;
+  UnSteps[UnReady] := Heading(CM('UnReadyTitle'), True);
+  Text(Area, CM('UnGoes'), 0, Y, AreaWidth, Muted);
+  GoesText := Text(Area, ' ', 0, Y + ScaleY(18), AreaWidth, Bright);
+  UnSteps[3] := Text(Area, CM('UnStays'), 0, Y, AreaWidth, Muted);
+  StaysText := Text(Area, ' ', 0, Y, AreaWidth, Bright);
+  NoUndo := Text(Area, FmtMessage(CM('UnNoUndo'), [Distro]), 0, Y, AreaWidth, Accent);
+  Y := Y + ScaleY(210);
+  Centre(Area);
+
+  NewUninstallPage;
+  Phases := ['Lerd', 'Ubuntu', 'Windows', 'WSL'];
+  CreateProgress(Phases, [0, 45, 65, 90, 100]);
+  Centre(Area);
+
+  NewUninstallPage;
+  Heading(CM('UnDoneTitle'), False);
+  UnFinishText := Text(Area, ' ', 0, Y, AreaWidth, Bright);
+  Y := Y + ScaleY(100);
+  Centre(Area);
+
+  UnBack := FooterButton(SetupMessage(msgButtonBack), 534, @UninstallBackClick);
+  UnNext := FooterButton(SetupMessage(msgButtonNext), 615, @UninstallNextClick);
+  UnNext.Default := True;
+  UnCancel := FooterButton(SetupMessage(msgButtonCancel), 706, @UninstallCancelClick);
+  UnCancel.Cancel := True;
+end;
+
+function InitializeUninstall: Boolean;
+begin
+  Result := True;
+  SetEnvironmentVariable('WSL_UTF8', '1');
+  if not UninstallSilent then
+  begin
+    StartPages;
+    Result := False;
+    Exit;
+  end;
+  PickDistro;
+  ReadUninstallFacts;
+  Paged := PagesAsked;
+  if not Paged then
+    Exit;
+  CreateUninstallWindow;
+  if HasDistro then
+    ShowUninstallPage(UnUbuntu)
+  else if MayRemoveWSL then
+    ShowUninstallPage(UnMore)
+  else
+    ShowUninstallPage(UnReady);
+  Host.ShowModal;
+  Result := Confirmed;
+  { Still there while Inno removes the program's files. }
+  if Confirmed then
+    Host.Show;
+end;
+
+procedure ShowUninstallFinish;
+var
+  S, Stays: String;
+begin
+  Stays := WhatStays;
+  if Stays <> '' then
+    S := CM('UnDoneStays') + NL + Stays
+  else
+    S := CM('UnDoneNothing');
+  if NotRemoved <> '' then
+    S := S + NL + NL + CM('UnDoneFailed') + NL + NotRemoved;
+  if NeedsRestart then
+    S := S + NL + NL + CM('UnRestart');
+  UnFinishText.Caption := S;
+  UnFinishText.AdjustHeight;
+  Host.Hide;
+  ShowUninstallPage(UnFinish);
+  Host.ShowModal;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if (CurUninstallStep = usUninstall) and not Paged then
+    RemoveEverything
+  else if (CurUninstallStep = usDone) and Paged then
+    ShowUninstallFinish;
 end;

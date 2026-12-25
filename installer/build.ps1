@@ -12,7 +12,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
-# Copies of lerd's logo and license, so the build needs nothing outside this repo.
+# Copies of lerd's logo, so the build needs nothing outside this repo.
 $branding = Join-Path $PSScriptRoot 'branding'
 $assets = Join-Path $PSScriptRoot 'assets'
 New-Item -ItemType Directory -Force $assets | Out-Null
@@ -56,22 +56,64 @@ function Write-Ico([string]$path, [int[]]$sizes) {
 
 Write-Ico (Join-Path $assets 'lerd.ico') @(16, 24, 32, 48, 64, 256)
 
-# Wizard images at 100%, 125%, 150%, 200% and 250% DPI, as Inno's modern style expects.
-$i = 0
-foreach ($scale in 1.0, 1.25, 1.5, 2.0, 2.5) {
-    # Inno puts the header image flush against the window's right edge, so the
-    # logo gets a white margin of its own inside the box.
-    $small = Resize $logo ([int](58 * $scale)) ([int](58 * $scale)) ([System.Drawing.Color]::White) 0.7
-    $small.Save((Join-Path $assets "wizard-small-$i.bmp"), [System.Drawing.Imaging.ImageFormat]::Bmp)
-    $small.Dispose()
-    $large = Resize $logo ([int](164 * $scale)) ([int](314 * $scale)) ([System.Drawing.Color]::White) 0.8
-    $large.Save((Join-Path $assets "wizard-$i.bmp"), [System.Drawing.Imaging.ImageFormat]::Bmp)
-    $large.Dispose()
-    $i++
-}
-$logo.Dispose()
+# The wizard's pictures: the logo whole and dimmed on each page colour, at the
+# sizes the DPI settings ask for, and the flat colours of its bar and footer.
+$ui = Join-Path $assets 'ui'
+New-Item -ItemType Directory -Force $ui | Out-Null
+$mark = [System.Drawing.Image]::FromFile((Join-Path $branding 'logo.png'))
+$page = @{ light = '#ffffff'; dark = '#0f1115' }
+$shown = @{ light = 0.24; dark = 0.30 } # how much of the logo shows before Setup starts
 
-Copy-Item (Join-Path $branding 'LICENSE') (Join-Path $assets 'LICENSE.txt') -Force
+function Save-Logo([string]$mode, [int]$percent, [double]$opacity, [string]$name) {
+    $w = [int](200 * $percent / 100); $h = [int](225 * $percent / 100)
+    $bmp = New-Object System.Drawing.Bitmap $w, $h
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.InterpolationMode = 'HighQualityBicubic'
+    $g.PixelOffsetMode = 'HighQuality'
+    $g.Clear([System.Drawing.ColorTranslator]::FromHtml($page[$mode]))
+    $matrix = New-Object System.Drawing.Imaging.ColorMatrix
+    $matrix.Matrix33 = $opacity
+    $attributes = New-Object System.Drawing.Imaging.ImageAttributes
+    $attributes.SetColorMatrix($matrix)
+    $g.DrawImage($mark, (New-Object System.Drawing.Rectangle 0, 0, $w, $h), 0, 0, $mark.Width, $mark.Height, 'Pixel', $attributes)
+    $g.Dispose()
+    $bmp.Save((Join-Path $ui "$name-$mode-$percent.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+    $bmp.Dispose()
+}
+
+function Save-Color([string]$name, [string]$color) {
+    $bmp = New-Object System.Drawing.Bitmap 8, 8
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.Clear([System.Drawing.ColorTranslator]::FromHtml($color))
+    $g.Dispose()
+    $bmp.Save((Join-Path $ui "$name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+    $bmp.Dispose()
+}
+
+foreach ($mode in 'light', 'dark') {
+    foreach ($percent in 100, 125, 150, 175, 200, 250) {
+        Save-Logo $mode $percent 1.0 'lit'
+        Save-Logo $mode $percent $shown[$mode] 'dim'
+    }
+}
+Save-Color 'track-light' '#ded4d4'
+Save-Color 'track-dark' '#2a2f3a'
+Save-Color 'foot-light' '#f0f0f0'
+Save-Color 'foot-dark' '#0a0b0e'
+Save-Color 'line-light' '#dfdfdf'
+Save-Color 'line-dark' '#22262e'
+
+# The progress bar glows towards its end.
+$beam = New-Object System.Drawing.Bitmap 400, 4
+$ends = foreach ($color in '#781810', '#ef331f') { [System.Drawing.ColorTranslator]::FromHtml($color) }
+$brush = New-Object System.Drawing.Drawing2D.LinearGradientBrush (New-Object System.Drawing.Rectangle -1, 0, 402, 4), $ends[0], $ends[1], 0.0
+$g = [System.Drawing.Graphics]::FromImage($beam)
+$g.FillRectangle($brush, 0, 0, 400, 4)
+$g.Dispose()
+$beam.Save((Join-Path $ui 'beam.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+$beam.Dispose()
+$mark.Dispose()
+$logo.Dispose()
 
 $iscc = @(
     (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe'),
