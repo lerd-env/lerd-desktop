@@ -191,6 +191,7 @@ UnGoWSL=WSL and its Windows features
 UnStayUbuntu=%1, with your projects
 UnStayData=Your databases and Lerd's settings, for a reinstall
 UnStayPackages=Linux packages: %1
+UnStayMise=mise, with the Node versions it installed
 UnStayWSL=WSL
 UnDoneTitle=Lerd is removed
 UnDoneNothing=Nothing of it is left on this computer.
@@ -2533,6 +2534,7 @@ var
   PackagesBox, WSLBox: TNewCheckBox;
   PackagesHelp, WSLHelp: TNewStaticText;
   GoesText, StaysText, NoUndo, UnFinishText: TNewStaticText;
+  HasMise: Boolean;
   NotRemoved, KeptPackages: String;
 
 function GetCurrentProcessId: DWORD;
@@ -2604,6 +2606,7 @@ begin
   if not HasDistro then
     Exit;
   LinuxUser := ExistingUser;
+  HasMise := (LinuxUser <> '') and (CaptureLines(WSLExe, AsUser('[ -x ~/.local/bin/mise ]'), Lines) = 0);
   if (LinuxUser <> '') and (CaptureLines(WSLExe, AsUser(
     'f=~/.local/share/lerd/installed-packages; [ -s $f ] || exit 0' + #10 +
     'podman ps -a --format "{{.Names}}" | grep -qv ^lerd- && own=podman' + #10 +
@@ -2646,6 +2649,8 @@ begin
     AddTo(Result, CM('UnStayData'));
   if MayRemovePackages and not RemovesPackages then
     AddTo(Result, FmtMessage(CM('UnStayPackages'), [StringJoin(', ', Packages)]));
+  if HasMise and not DeletesDistro then
+    AddTo(Result, CM('UnStayMise'));
   if KeptPackages <> '' then
     AddTo(Result, FmtMessage(CM('UnKeptPackages'), [KeptPackages]));
   if FileExists(RealWSLExe) and not RemovesWSL then
@@ -2796,7 +2801,12 @@ begin
   SetPhase(3);
   if RemovesWSL then
     RemoveWSL;
-  RegDeleteKeyIncludingSubkeys(HKCU, LerdKey);
+  RegDeleteValue(HKCU, LerdKey, 'CAThumbprint');
+  RegDeleteValue(HKCU, LerdKey, 'WSLConfig');
+  { While WSL stays, so does the note that Setup brought it: a later install and
+    uninstall could not offer to remove it otherwise. }
+  if not OurWSL or RemovesWSL then
+    RegDeleteKeyIncludingSubkeys(HKCU, LerdKey);
   RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\RunOnce', 'lerd-setup');
   SetPhase(4);
 end;
